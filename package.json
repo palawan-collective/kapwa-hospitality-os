@@ -3,11 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "description": "KAPWA Hospitality OS — open-source AI-powered resort management platform",
-  "author": "digitalnativepalawan",
+  "author": "sanvicpalawan",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/digitalnativepalawan/kapwa-hospitality-os.git"
+    "url": "https://github.com/sanvicpalawan/kapwa-hospitality-os.git"
   },
   "type": "module",
   "scripts": {
