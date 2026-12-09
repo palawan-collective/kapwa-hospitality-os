@@ -57,16 +57,50 @@ const ASK_TIMEOUT_MS = 20000;
 
 export function llmEnabled(): boolean {
   if ((Deno.env.get("AGENT_LLM_ENABLED") ?? "").toLowerCase() === "false") return false;
+  // Admin may point the operator at a local Ollama box (bot_provider). On
+  // Supabase Cloud that host is unreachable and the call falls back to the
+  // deterministic planner; on a self-hosted edge runtime it works.
+  if (activeConfig?.provider === "ollama") return Boolean(activeConfig.baseUrl);
   return Boolean(apiKey());
 }
 
 async function callOpenRouter(prompt: string, maxTokens: number, timeoutMs: number): Promise<{ text: string; tokens: number } | null> {
-  const key = apiKey();
-  if (!key) return null;
   const model = operatorModel();
-
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  if (activeConfig?.provider === "ollama") {
+    try {
+      const baseUrl = String(activeConfig.baseUrl || "http://127.0.0.1:11434").replace(/\/$/, "");
+      const response = await fetch(`${baseUrl}/api/chat`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "user", content: prompt }],
+          stream: false,
+          options: { temperature: 0.2, num_predict: maxTokens },
+        }),
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const text = data?.message?.content?.trim() ?? "";
+      if (!text) return null;
+      return {
+        text,
+        tokens: (data.prompt_eval_count ?? 0) + (data.eval_count ?? 0),
+      };
+    } catch (_err) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const key = apiKey();
+  if (!key) return null;
+
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",

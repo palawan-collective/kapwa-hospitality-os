@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { Plus, Save, Trash2, ArrowLeft, Download, Upload, RefreshCw, Loader2, Wifi, WifiOff, Search, Pencil, X } from 'lucide-react';
+import { hasAdminToken, isRuntimeConfigured, saveRuntimeSettings as persistRuntimeSettings } from '@/lib/agentRuntime';
 
 type FaqItem = {
   id: string;
@@ -227,6 +228,24 @@ export default function BotSettingsPage() {
         result = await (supabase.from('settings') as any).insert(payload);
       }
       if (result.error) throw result.error;
+
+      // Mirror the selection into the local agent runtime when it is reachable,
+      // so the onboarding guide / operator use the same provider and model.
+      if (isRuntimeConfigured() && hasAdminToken()) {
+        const mirrored = await persistRuntimeSettings({
+          enabled: agentEnabled,
+          mode: provider,
+          openrouterModel: openrouterModel.trim(),
+          openrouterApiKey: provider === 'openrouter' ? openrouterKey.trim() || undefined : undefined,
+          ollamaBaseUrl: ollamaUrl.trim(),
+          ollamaModel: ollamaModel.trim(),
+          temperature,
+          maxTokens,
+        });
+        if (!mirrored.ok) {
+          toast.warning(`Saved here, but the local agent runtime rejected it: ${mirrored.error ?? 'unknown error'}`);
+        }
+      }
 
       if (provider === 'openrouter' && openrouterKey.trim()) {
         setOpenrouterKeyMasked(`••••••••${openrouterKey.trim().slice(-4)}`);

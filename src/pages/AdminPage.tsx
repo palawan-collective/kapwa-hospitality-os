@@ -46,6 +46,7 @@ import IntegrationReadinessDashboard from '@/components/integration/IntegrationR
 import LiveOpsDashboard from '@/components/admin/LiveOpsDashboard';
 import ResortOperatorLauncher from '@/components/admin/ResortOperatorLauncher';
 import AuthDiagnostics from '@/components/admin/AuthDiagnostics';
+import OnboardingWizard from '@/components/admin/OnboardingWizard';
 
 import { deductInventoryForOrder } from '@/lib/inventoryDeduction';
 import { hasAccess, canEdit, canViewDocuments } from '@/lib/permissions';
@@ -799,9 +800,10 @@ const AdminPage = () => {
           {(isAdmin || hasAccess(perms, 'setup')) && (
             <TabsContent value="settings" className="space-y-8">
               <div className={readOnly('setup') ? 'pointer-events-none opacity-70' : ''}>
-                <SetupExportCard />
+                <OnboardingWizard onGoToTab={setActiveTab} />
+                <div id="onboard-export" className="mt-8 scroll-mt-24"><SetupExportCard /></div>
                 <div className="mt-8"><SetupImportCard /></div>
-                <div className="mt-8"><ResortProfileForm /></div>
+                <div id="onboard-profile" className="mt-8 scroll-mt-24"><ResortProfileForm /></div>
 
                 <section className="mt-8">
                   <h3 className="font-display text-sm tracking-wider text-foreground mb-4">Kitchen Settings</h3>
@@ -824,7 +826,7 @@ const AdminPage = () => {
                 <div className="mt-8"><GuestPaymentSettingsForm /></div>
                 <div className="mt-8"><GuestPaymentVerification /></div>
 
-                <section className="mt-8">
+                <section id="onboard-rooms" className="mt-8 scroll-mt-24">
                   <h3 className="font-display text-sm tracking-wider text-foreground mb-4">Units / Rooms</h3>
                   <div className="space-y-0">
                     {units.map(u => (
@@ -948,7 +950,7 @@ const AdminPage = () => {
                 <div className="mt-8"><DeviceManager /></div>
                 <div className="mt-8"><RoomSetup /></div>
                 <div className="mt-8"><HousekeepingConfig /></div>
-                <div className="mt-8"><StaffAccessManager /></div>
+                <div id="onboard-staff" className="mt-8 scroll-mt-24"><StaffAccessManager /></div>
                 <div className="mt-8"><EmployeeContactConfig /></div>
               </div>
             </TabsContent>

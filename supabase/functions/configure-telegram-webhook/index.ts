@@ -3,7 +3,7 @@ const jsonHeaders = { "Content-Type": "application/json" };
 Deno.serve(async (req) => {
   try {
     const internalSecret = Deno.env.get("INTERNAL_FN_SECRET");
-    if (internalSecret && req.headers.get("x-internal-secret") !== internalSecret) {
+    if (!internalSecret || req.headers.get("x-internal-secret") !== internalSecret) {
       return new Response(JSON.stringify({ ok: false, error: "Forbidden" }), { status: 403, headers: jsonHeaders });
     }
 

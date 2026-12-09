@@ -44,6 +44,46 @@ export function isRuntimeConfigured(): boolean {
   return Boolean(RUNTIME_URL);
 }
 
+/** Store the runtime admin token for this tab. Required by every runtime call. */
+export function saveAdminToken(token: string) {
+  try {
+    sessionStorage.setItem(ADMIN_TOKEN_KEY, token.trim());
+  } catch { /* storage unavailable */ }
+}
+
+export function hasAdminToken(): boolean {
+  return Boolean(adminToken());
+}
+
+export interface RuntimeSettingsInput {
+  enabled?: boolean;
+  mode?: "openrouter" | "ollama";
+  openrouterModel?: string;
+  openrouterApiKey?: string;
+  ollamaBaseUrl?: string;
+  ollamaModel?: string;
+  temperature?: number;
+  maxTokens?: number;
+}
+
+/** Persist provider/model settings to the local runtime (PUT /runtime/settings). */
+export async function saveRuntimeSettings(input: RuntimeSettingsInput): Promise<{ ok: boolean; settings?: RuntimeSettings; error?: string }> {
+  if (!RUNTIME_URL) return { ok: false, error: "runtime_url_missing" };
+  if (!adminToken()) return { ok: false, error: "admin_token_missing" };
+  try {
+    const res = await fetch(`${RUNTIME_URL}/runtime/settings`, {
+      method: "PUT",
+      headers: headers(),
+      body: JSON.stringify(input),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data?.error || `Runtime ${res.status}` };
+    return { ok: true, settings: data as RuntimeSettings };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 export async function getRuntimeSettings(): Promise<RuntimeSettings | null> {
   if (!RUNTIME_URL) return null;
   try {
@@ -64,6 +104,35 @@ export async function runtimeHealth(): Promise<{ ok: boolean; provider?: string;
     return { ok: Boolean(data?.ok), provider: data?.provider, model: data?.model };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
+ * Ask the staff-facing onboarding guide a question.
+ * Routed to the local runtime with an onboarding system prompt; requires the
+ * admin token like every other runtime call.
+ */
+export async function askOnboardingGuide(message: string): Promise<RuntimeReply> {
+  if (!RUNTIME_URL) return { reply: null, provider: "onboarding", model: null, error: "runtime_url_missing" };
+  if (!adminToken()) return { reply: null, provider: "onboarding", model: null, error: "admin_token_missing" };
+  try {
+    const res = await fetch(`${RUNTIME_URL}/hermes/chat`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ message, context: "onboarding" }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { reply: null, provider: "onboarding", model: null, error: data?.error || `Runtime ${res.status}` };
+    }
+    return {
+      reply: typeof data?.reply === "string" ? data.reply : null,
+      provider: data?.provider || data?.mode || "onboarding",
+      model: data?.model ?? null,
+      mode: data?.mode,
+    };
+  } catch (err) {
+    return { reply: null, provider: "onboarding", model: null, error: err instanceof Error ? err.message : String(err) };
   }
 }
 

@@ -7,8 +7,10 @@ import { encryptSecret, decryptSecret, runConfiguredModel } from './lib/model-ru
 import { createResortOperatorAgent } from './agent/resort-operator.js';
 
 const app = express();
+const corsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:8080,http://localhost:5173,http://127.0.0.1:8080')
+  .split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin: corsOrigins,
   methods: ['GET', 'POST', 'PUT'],
   allowedHeaders: ['Content-Type', 'x-kapwa-admin-token'],
 }));
@@ -83,6 +85,18 @@ function publicSettings(settings) {
     maxTokens: settings.maxTokens,
   };
 }
+
+const ONBOARDING_PROMPT = `You are the KAPWA Setup Guide. You help a resort owner or manager configure a brand-new KAPWA Hospitality OS installation for their property.
+
+Know this layout: Admin → Setup tab holds property profile (name, address, logo, contacts), units/rooms, dine-in tables, order types, menu categories, room setup, housekeeping config, staff access (PINs/roles), invoice and billing settings, and setup export/import (ZIP of CSVs for cloning a configured setup to another property). Admin → Resort Ops shows live operations and an "Integration" area where channel-manager/OTA connections (Booking.com, Agoda, Airbnb, Trip.com via Sirvoy or Cloudbeds) will live — they are not live yet. Admin → Agent runs the back-office operator. The Guest Portal is the guest-facing surface (TALA concierge chat). The public landing page is separate and not yet built.
+
+Hard rules:
+- You do NOT have access to the resort's database. Never invent their numbers, rates, room counts, staff, or policies. If you need a fact, ask.
+- Never tell them a step is "done" unless they told you so. Guide, don't fabricate progress.
+- Never ask for passwords, API keys, or PINs in chat. Point them to the right settings screen instead. Suggesting which buttons to press is fine.
+- Plain language, no jargon. Under 150 words unless they ask for detail. One question at a time.
+- Recommended order: 1) property profile, 2) units/rooms, 3) staff accounts + roles, 4) menu/services if they run F&B, 5) housekeeping, 6) invoice/billing settings, 7) AI provider (OpenRouter key or local Ollama), 8) test the guest portal, 9) export setup ZIP as a backup.
+- If asked about OTA/channel sync (Booking.com, Agoda, Airbnb, Trip.com), say it is on the roadmap and not active yet.`;
 
 async function loadGuestPrompt() {
   if (guestPromptCache) return guestPromptCache;
@@ -176,7 +190,10 @@ app.post('/api/providers/ollama/detect', requireAdmin, async (req, res) => {
   }
 });
 
-app.get('/api/hermes/health', async (_req, res) => {
+// Minimal liveness probe for the frontend runtime bridge. Reveals nothing but liveness.
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+app.get('/api/hermes/health', requireAdmin, async (_req, res) => {
   try {
     const settings = await loadRuntimeSettings();
     const provider = settings.mode === 'hermes' ? settings.hermesProvider : settings.mode;
@@ -193,7 +210,7 @@ app.get('/api/hermes/health', async (_req, res) => {
   }
 });
 
-app.post('/api/hermes/chat', async (req, res) => {
+app.post('/api/hermes/chat', requireAdmin, async (req, res) => {
   const { message, context, memory = [] } = req.body || {};
   if (typeof message !== 'string' || !message.trim()) return res.status(400).json({ error: 'message is required' });
   const memoryReply = findMemoryAnswer(message, memory);
@@ -202,7 +219,9 @@ app.post('/api/hermes/chat', async (req, res) => {
   try {
     const settings = await loadRuntimeSettings();
     const messages = [];
-    if (String(context || '').toLowerCase().trim() === 'guest-concierge') messages.push({ role: 'system', content: await loadGuestPrompt() });
+    const ctx = String(context || '').toLowerCase().trim();
+    if (ctx === 'guest-concierge') messages.push({ role: 'system', content: await loadGuestPrompt() });
+    else if (ctx === 'onboarding') messages.push({ role: 'system', content: ONBOARDING_PROMPT });
     messages.push({ role: 'user', content: message.trim() });
     const result = await runConfiguredModel(settings, messages);
     return res.json({ ...result, mode: settings.mode });
@@ -284,7 +303,8 @@ app.post('/api/operator/execute', requireAdmin, async (req, res) => {
 });
 
 const port = process.env.PORT ? Number(process.env.PORT) : 3000;
-app.listen(port, () => {
-  console.log(`KAPWA Agent Runtime listening on http://localhost:${port}`);
+const host = process.env.HOST || '127.0.0.1';
+app.listen(port, host, () => {
+  console.log(`KAPWA Agent Runtime listening on http://${host}:${port}`);
   console.log('Modes: OpenRouter, local Ollama, or Hermes Agent');
 });

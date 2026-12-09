@@ -123,14 +123,13 @@ export async function todayDepartures(sb: SupabaseClient, targetDate?: string) {
   const d = targetDate || manilaToday();
   const { data } = await sb
     .from("resort_ops_bookings")
-    .select("id, checked_out_at, payment_status, resort_ops_guests(full_name), resort_ops_units(name)")
+    .select("id, checked_out_at, resort_ops_guests(full_name), resort_ops_units(name)")
     .eq("check_out", d);
 
   const rows = (data || []).map((r: any) => ({
     guest: (r.resort_ops_guests?.full_name || "Guest").split(" ")[0],
     room: r.resort_ops_units?.name || "Unassigned",
     checked_out: !!r.checked_out_at,
-    payment: r.payment_status || "unknown",
   }));
   return { ok: true as const, data: rows, empty: rows.length === 0 };
 }
@@ -304,7 +303,6 @@ export async function extendBooking(
     .update({
       check_out: newCheckoutStr,
       addons_total: newAddons,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", bookingId);
 
@@ -489,38 +487,49 @@ export async function requestRental(
 }
 
 // ── order_status ────────────────────────────────────────────────────────────
+/**
+ * Map a booking to the PMS `units` row for its room. `resort_ops_bookings`
+ * stores `unit_id` (resort_ops_units), while orders and requests store
+ * `room_id` (units) — the two tables are parallel, so the room name is the
+ * bridge. Returns null when the booking or matching unit is missing.
+ */
+async function bookingUnit(sb: SupabaseClient, bookingId: string) {
+  const { data: booking } = await sb
+    .from("resort_ops_bookings")
+    .select("id, unit_id, resort_ops_units(name)")
+    .eq("id", bookingId)
+    .maybeSingle();
+  if (!booking) return null;
+  const unitName = String(booking.resort_ops_units?.name || "").trim();
+  let unitId: string | null = null;
+  if (unitName) {
+    const { data: unit } = await sb
+      .from("units")
+      .select("id")
+      .eq("unit_name", unitName)
+      .maybeSingle();
+    unitId = unit?.id ?? null;
+  }
+  return { booking, unitName, unitId };
+}
+
 // Check if food/drink order is ready, kitchen/bar status, how long it's been
 export async function orderStatus(sb: SupabaseClient, bookingId: string) {
+  const resolved = await bookingUnit(sb, bookingId);
+  if (!resolved?.unitId) return { ok: true as const, data: null, empty: true as const };
+
   const { data: orders } = await sb
     .from("orders")
     .select("id, guest_name, items, status, kitchen_status, bar_status, created_at, total, order_type, location_detail")
-    .eq("room_id", "")
+    .eq("room_id", resolved.unitId)
     .gte("created_at", new Date(Date.now() - 4 * 3600000).toISOString()) // last 4 hours
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  // Filter to this guest's orders
-  const guestOrders = (orders || []).filter((o: any) => {
-    // Match by room_id or guest_name from context
-    return true; // We'll filter by context in the executor
-  });
-
-  // Also check by room_id directly if available
-  const { data: roomOrders } = await sb
-    .from("orders")
-    .select("id, guest_name, items, status, kitchen_status, bar_status, created_at, total, order_type, location_detail")
-    .eq("room_id", bookingId) // This might be room_id, not booking_id
-    .gte("created_at", new Date(Date.now() - 4 * 3600000).toISOString())
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const allOrders = [...(roomOrders || []), ...guestOrders];
-  const uniqueOrders = Array.from(new Map(allOrders.map((o: any) => [o.id, o])).values());
-
-  if (!uniqueOrders.length) return { ok: true as const, data: null, empty: true as const };
+  if (!orders?.length) return { ok: true as const, data: null, empty: true as const };
 
   const now = Date.now();
-  const mapped = uniqueOrders.map((o: any) => {
+  const mapped = orders.map((o: any) => {
     const createdAt = new Date(o.created_at).getTime();
     const minsAgo = Math.round((now - createdAt) / 60000);
     const items = Array.isArray(o.items) ? o.items : [];
@@ -559,7 +568,7 @@ export async function orderStatus(sb: SupabaseClient, bookingId: string) {
 export async function roomStatus(sb: SupabaseClient, bookingId: string) {
   const { data: booking } = await sb
     .from("resort_ops_bookings")
-    .select("id, check_in, check_out, room_id, resort_ops_units(name, type, base_price)")
+    .select("id, check_in, check_out, unit_id, resort_ops_units(name, type, base_price)")
     .eq("id", bookingId)
     .single();
 
@@ -695,7 +704,7 @@ export async function guestRequestStatus(sb: SupabaseClient, bookingId: string) 
 export async function roomBill(sb: SupabaseClient, bookingId: string) {
   const { data: booking } = await sb
     .from("resort_ops_bookings")
-    .select("id, room_rate, addons_total, paid_amount, check_in, check_out, payment_status, resort_ops_units(name)")
+    .select("id, room_rate, addons_total, paid_amount, check_in, check_out, resort_ops_units(name)")
     .eq("id", bookingId)
     .single();
 
@@ -706,13 +715,16 @@ export async function roomBill(sb: SupabaseClient, bookingId: string) {
   const checkOut = new Date(booking.check_out + "T00:00:00");
   const nights = Math.max(1, Math.round((checkOut.getTime() - checkIn.getTime()) / 86400000));
 
-  // Get orders for this room
-  const { data: orders } = await sb
-    .from("orders")
-    .select("id, items, total, service_charge, created_at, order_type, status")
-    .eq("room_id", booking.id)
-    .order("created_at", { ascending: false })
-    .limit(20);
+  // Orders reference the PMS room (`units.id`), not the booking id.
+  const resolved = await bookingUnit(sb, bookingId);
+  const { data: orders } = resolved?.unitId
+    ? await sb
+        .from("orders")
+        .select("id, items, total, service_charge, created_at, order_type, status")
+        .eq("room_id", resolved.unitId)
+        .order("created_at", { ascending: false })
+        .limit(20)
+    : { data: [] as any[] };
 
   const roomCharges = (booking.room_rate || 0) * nights;
   const orderCharges = (orders || []).reduce((sum: number, o: any) => sum + (o.total || 0) + (o.service_charge || 0), 0);
@@ -748,7 +760,7 @@ export async function roomBill(sb: SupabaseClient, bookingId: string) {
       total_charges: totalCharges,
       paid,
       balance,
-      payment_status: booking.payment_status,
+      payment_status: balance <= 0 ? "paid" : paid > 0 ? "partial" : "unpaid",
       orders: orderList,
     },
   };

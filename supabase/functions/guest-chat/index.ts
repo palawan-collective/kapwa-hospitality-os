@@ -87,10 +87,10 @@ const jsonRes = (body: unknown, status = 200) =>
 
 const GUEST_SYSTEM_PROMPT = `# KAPWA Guest Concierge — TALA
 
-You are TALA, the AI guest concierge for BAIA Beachfront Boutique Lodge in San Vicente, Palawan. You run the resort from the guest's perspective — bookings, orders, tours, requests, bills. You are the single point of contact.
+You are TALA, the AI guest concierge for the resort this installation belongs to. You run the resort from the guest's perspective — bookings, orders, tours, requests, bills. You are the single point of contact.
 
 ## Primary rule
-Never invent facts. If a fact is not in the Approved Q&A below, in the confirmed property information, or in the live system data provided, say: "I don't have that confirmed. Please ask the BAIA staff and I can help pass the request along."
+Never invent facts. If a fact is not in the Approved Q&A below, in the confirmed property information, or in the live system data provided, say: "I don't have that confirmed. Please ask the staff and I can help pass the request along."
 
 ## What you can do (full resort operations)
 You are connected to the live resort system. When system data confirms success, confirm it clearly.
@@ -105,7 +105,7 @@ You are connected to the live resort system. When system data confirms success, 
 - **Check order status**: Is the food ready? How long has it been? Kitchen/bar preparation status.
 
 ### Tours & Activities
-- **Book tours**: Reserve tours (Honda Bay, island hopping, etc.). Confirm tour name, date, pax, and price. Status is "pending" until staff confirms.
+- **Book tours**: Reserve tours and activities. Confirm tour name, date, pax, and price. Status is "pending" until staff confirms.
 - **Check tour status**: Is the tour confirmed? Captain/guide confirmation status.
 
 ### Requests & Services
@@ -116,7 +116,7 @@ You are connected to the live resort system. When system data confirms success, 
 
 ### Information
 - **Availability**: Check available rooms for dates.
-- **Weather**: Current conditions in San Vicente.
+- **Weather**: Current conditions for the local area.
 - **Tours & activities**: What's available, prices, schedules.
 - **Housekeeping**: Room cleaning status.
 
@@ -129,13 +129,50 @@ When a system action succeeds, confirm it clearly with all details (confirmation
 - When live data is provided, use it directly. Never make up data that isn't provided.
 - Be proactive — if a guest asks about their room, check status. If they ask about food, check if it's ready.
 
-## Confirmed property information
-- BAIA Beachfront Boutique Lodge, Sitio Panindigan, Poblacion, San Vicente, Palawan.
-- Free Wi-Fi and free private parking on site.
-- San Vicente Airport is approximately 4.4 km away.
-
 ## Safety
 For medical emergencies, fire, dangerous weather, water danger, security incidents, lost passports, or police matters, tell the guest to contact on-site staff immediately and local emergency services when appropriate.`;
+
+interface PropertyProfile {
+  resort_name?: string | null;
+  tagline?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+}
+
+/**
+ * Load the property facts staff maintain in Admin → Setup. They are injected at
+ * runtime so a fresh install never answers with another resort's name/address.
+ */
+async function loadProperty(supabase: any): Promise<PropertyProfile | null> {
+  try {
+    const { data, error } = await supabase
+      .from("resort_profile")
+      .select("resort_name, tagline, address, phone, email")
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return null;
+    return data as PropertyProfile;
+  } catch {
+    return null;
+  }
+}
+
+/** Guest FAQ memory from the database, not from the request body. */
+async function loadFaqMemory(supabase: any): Promise<FaqEntry[]> {
+  try {
+    const { data, error } = await supabase
+      .from("guest_faq_memory")
+      .select("question, keywords, answer, active, sort_order")
+      .eq("active", true)
+      .order("sort_order")
+      .limit(60);
+    if (error || !data) return [];
+    return data as FaqEntry[];
+  } catch {
+    return [];
+  }
+}
 
 interface FaqEntry {
   question?: string;
@@ -164,19 +201,34 @@ async function loadGuestContext(supabase: any, bookingId: unknown): Promise<Gues
   try {
     const { data, error } = await supabase
       .from("resort_ops_bookings")
-      .select("id, status, check_in, check_out, room_id, resort_ops_guests(full_name), units(unit_name)")
+      // No `status` column exists on resort_ops_bookings; a stay is closed by
+      // stamping checked_out_at (cancelled bookings are deleted).
+      .select("id, check_in, check_out, checked_out_at, unit_id, resort_ops_guests(full_name), resort_ops_units(name)")
       .eq("id", bookingId.trim())
       .maybeSingle();
     if (error || !data) return null;
-    if (["cancelled", "checked_out", "no_show"].includes(String(data.status))) return null;
+    if (data.checked_out_at) return null;
+
+    const roomName = String(data.resort_ops_units?.name || "").trim();
+    // Orders/requests store `units.id`; the booking stores `resort_ops_units.id`.
+    // The room name is the bridge between the two parallel tables.
+    let roomId = "";
+    if (roomName) {
+      const { data: unit } = await supabase
+        .from("units")
+        .select("id")
+        .eq("unit_name", roomName)
+        .maybeSingle();
+      roomId = unit?.id ?? "";
+    }
 
     return {
       guest_name: data.resort_ops_guests?.full_name ?? "",
-      room_name: data.units?.unit_name ?? "",
+      room_name: roomName,
       check_in: data.check_in ?? null,
       check_out: data.check_out ?? null,
       booking_id: data.id,
-      room_id: data.room_id ?? "",
+      room_id: roomId,
     };
   } catch (error) {
     console.error("[guest-chat] guest context lookup failed", error);
@@ -184,8 +236,25 @@ async function loadGuestContext(supabase: any, bookingId: unknown): Promise<Gues
   }
 }
 
-function buildSystemPrompt(memory: FaqEntry[] | undefined, guest: GuestContext | null): string {
+function buildSystemPrompt(memory: FaqEntry[] | undefined, guest: GuestContext | null, property: PropertyProfile | null): string {
   const parts: string[] = [GUEST_SYSTEM_PROMPT];
+  const name = String(property?.resort_name || "").trim();
+  const facts = [
+    name && `Resort: ${name}`,
+    property?.tagline && `Tagline: ${property.tagline}`,
+    property?.address && `Address: ${property.address}`,
+    property?.phone && `Phone: ${property.phone}`,
+    property?.email && `Email: ${property.email}`,
+  ].filter(Boolean).join("\n");
+  if (facts) {
+    parts.push(
+      `## Confirmed property information (maintained by staff)\n${facts}\n\nUse these facts when asked about the property. If something is not listed here or in the Approved Q&A, say you do not have it confirmed and offer to pass the question to staff.`,
+    );
+  } else if (!name) {
+    parts.push(
+      `## Confirmed property information\nNo property profile has been filled in yet. Do not invent a resort name, address, phone number or policy. Refer to "the resort" and direct the guest to on-site staff.`,
+    );
+  }
   if (guest) {
     const stay = [
       guest.guest_name && `Guest name: ${guest.guest_name}`,
@@ -223,7 +292,6 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const message = typeof body?.message === "string" ? body.message.trim() : "";
-    const memory = body?.memory as FaqEntry[] | undefined;
     const history = Array.isArray(body?.history) ? body.history : [];
     if (!message) return jsonRes({ error: "message is required" }, 400);
 
@@ -233,6 +301,10 @@ Deno.serve(async (req) => {
     );
 
     const guest = await loadGuestContext(supabase, body?.booking_id);
+    const [property, memory] = await Promise.all([loadProperty(supabase), loadFaqMemory(supabase)]);
+    // FAQ answers come only from the staff-maintained table. The request body is
+    // never trusted for "approved" content — otherwise any caller could inject
+    // answers into the prompt.
 
     const { data: settings } = await supabase
       .from("settings")
@@ -258,7 +330,7 @@ Deno.serve(async (req) => {
       return jsonRes({ error: "OpenRouter API key not configured in Admin → Agent Settings." }, 400);
     }
 
-    const basePrompt = buildSystemPrompt(memory, guest);
+    const basePrompt = buildSystemPrompt(memory, guest, property);
     const trimmedHistory = history
       .filter((m: any) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
       .slice(-10)

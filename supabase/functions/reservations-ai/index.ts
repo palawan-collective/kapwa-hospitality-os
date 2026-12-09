@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const secret = Deno.env.get("INTERNAL_FN_SECRET");
-  if (secret && req.headers.get("x-internal-secret") !== secret) {
+  if (!secret || req.headers.get("x-internal-secret") !== secret) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

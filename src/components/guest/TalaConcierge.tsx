@@ -69,7 +69,7 @@ const defaultSettings = {
 };
 
 async function loadSharedBotData() {
-  const [settingsResult, memoryResult] = await Promise.all([
+  const [settingsResult, memoryResult, profileResult] = await Promise.all([
     (supabase.from('settings') as any)
       .select('bot_enabled, bot_provider, bot_base_url, bot_model, bot_temperature, bot_max_tokens')
       .limit(1)
@@ -78,6 +78,10 @@ async function loadSharedBotData() {
       .select('id, question, keywords, answer, active, sort_order')
       .eq('active', true)
       .order('sort_order'),
+    (supabase.from('resort_profile') as any)
+      .select('resort_name, tagline, address, phone, email')
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const row = settingsResult.data;
@@ -93,23 +97,39 @@ async function loadSharedBotData() {
       maxTokens: Number(row?.bot_max_tokens ?? defaultSettings.maxTokens),
     },
     memory: memoryResult.data || [],
+    profile: profileResult.data || null,
   };
 }
 
-const GUEST_SYSTEM_PROMPT = `You are the guest concierge for BAIA Beachfront Boutique Lodge in San Vicente, Palawan. Never invent facts. If a fact is not in the Approved Q&A or confirmed info below, say: "I don't have that confirmed. Please ask the BAIA staff and I can help pass the request along." Keep replies warm, direct, and 1–3 short sentences. Taglish "po" is welcome.`;
+const GUEST_SYSTEM_PROMPT = `You are the guest concierge for this resort. Never invent facts. If a fact is not in the Approved Q&A or confirmed property information below, say: "I don't have that confirmed. Please ask the staff and I can help pass the request along." Keep replies warm, direct, and 1–3 short sentences. Taglish "po" is welcome.`;
 
-function buildSystemPrompt(memory: any[]): string {
-  if (!Array.isArray(memory) || !memory.length) return GUEST_SYSTEM_PROMPT;
-  const approved = memory
-    .filter(e => e && e.active !== false && e.question && e.answer)
-    .map(e => {
-      const kw = e.keywords?.trim() ? ` (keywords: ${e.keywords.trim()})` : '';
-      return `Q: ${String(e.question).trim()}${kw}\nA: ${String(e.answer).trim()}`;
-    })
-    .join('\n\n');
-  return approved
-    ? `${GUEST_SYSTEM_PROMPT}\n\n## Approved Q&A (staff-verified)\nIf the guest's question matches one of these by meaning or keywords, answer using the corresponding approved answer verbatim.\n\n${approved}`
-    : GUEST_SYSTEM_PROMPT;
+function buildSystemPrompt(memory: any[], profile?: { resort_name?: string; tagline?: string; address?: string; phone?: string; email?: string } | null): string {
+  const parts = [GUEST_SYSTEM_PROMPT];
+  const facts = [
+    profile?.resort_name && `Resort: ${profile.resort_name}`,
+    profile?.tagline && `Tagline: ${profile.tagline}`,
+    profile?.address && `Address: ${profile.address}`,
+    profile?.phone && `Phone: ${profile.phone}`,
+    profile?.email && `Email: ${profile.email}`,
+  ].filter(Boolean).join('\n');
+  if (facts) {
+    parts.push(`## Confirmed property information\n${facts}\n\nUse these facts when asked about the property. If something is not listed, say you do not have it confirmed.`);
+  } else {
+    parts.push('## Confirmed property information\nNo property profile has been filled in yet. Never invent a resort name, address, phone number or policy. Refer to "the resort" and direct the guest to on-site staff.');
+  }
+  if (Array.isArray(memory) && memory.length) {
+    const approved = memory
+      .filter(e => e && e.active !== false && e.question && e.answer)
+      .map(e => {
+        const kw = e.keywords?.trim() ? ` (keywords: ${e.keywords.trim()})` : '';
+        return `Q: ${String(e.question).trim()}${kw}\nA: ${String(e.answer).trim()}`;
+      })
+      .join('\n\n');
+    if (approved) {
+      parts.push(`## Approved Q&A (staff-verified)\nIf the guest's question matches one of these by meaning or keywords, answer using the corresponding approved answer verbatim.\n\n${approved}`);
+    }
+  }
+  return parts.join('\n\n');
 }
 
 async function callOllama(settings: typeof defaultSettings, systemPrompt: string, history: { role: string; content: string }[], userMessage: string): Promise<string> {
@@ -126,12 +146,15 @@ async function callOllama(settings: typeof defaultSettings, systemPrompt: string
       model: settings.ollamaModel,
       messages,
       stream: false,
-      options: { temperature: settings.temperature, num_predict: settings.maxTokens },
+      options: { temperature: settings.temperature, num_predict: settings.maxTokens, think: false },
     }),
   });
   if (!res.ok) throw new Error(`Ollama ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  const reply = data?.message?.content?.trim();
+  const content = data?.message?.content?.trim() || '';
+  const thinking = data?.message?.thinking?.trim() || '';
+  // qwen-local (qwen3.5 family) returns answers in the `thinking` field.
+  const reply = content || thinking.replace(/^Thinking Process:\s*/i, '').trim();
   if (!reply) throw new Error('Ollama returned an empty response');
   return reply;
 }
@@ -172,7 +195,7 @@ export default function TalaConcierge({ bookingId }: TalaConciergeProps) {
     setLoading(true);
 
     try {
-      const { settings, memory } = await loadSharedBotData();
+      const { settings, memory, profile } = await loadSharedBotData();
       if (!settings.enabled) throw new Error('Guest concierge is disabled in Admin settings.');
       const history = messages.map(m => ({ role: m.role, content: m.content }));
 
@@ -180,7 +203,7 @@ export default function TalaConcierge({ bookingId }: TalaConciergeProps) {
       let tools: string[] = [];
       let awaiting = false;
       if (settings.provider === 'ollama') {
-        reply = await callOllama(settings, buildSystemPrompt(memory), history, userMessage);
+        reply = await callOllama(settings, buildSystemPrompt(memory, profile), history, userMessage);
       } else {
         const { data, error } = await supabase.functions.invoke('guest-chat', {
           body: {

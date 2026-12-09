@@ -850,7 +850,7 @@ const ResortOpsDashboard = ({ readOnly = false }: { readOnly?: boolean }) => {
         <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
           <CardTitle className="font-display text-sm tracking-wider">Reservations</CardTitle>
           <div className="flex gap-1.5">
-            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setShowWebhook(true)}><Settings className="w-3.5 h-3.5 mr-1" /> Webhook</Button>
+            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setShowWebhook(true)}><Settings className="w-3.5 h-3.5 mr-1" /> Channels</Button>
             <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => setImportOpen(true)}><Upload className="w-3.5 h-3.5 mr-1" /> Import</Button>
           </div>
         </CardHeader>

@@ -38,10 +38,10 @@ export const EDGE_FUNCTIONS: EdgeFunctionSpec[] = [
     note: 'TALA guest concierge. Reachable from the public Guest Portal.' },
 
   // ── webhook ───────────────────────────────────────────────────────────────
-  { name: 'sirvoy-webhook', class: 'webhook', called: false,
-    note: 'Sirvoy booking callback.' },
+  // Note: sirvoy-webhook was moved to supabase/disabled/ on 2026-12-09 (no
+  // working secret verification). Reactivate per supabase/disabled/README.md.
   { name: 'integration-webhook', class: 'webhook', called: false,
-    note: 'Generic integration callback.' },
+    note: 'Generic integration callback. Requires INTEGRATION_WEBHOOK_SECRET in x-webhook-signature (fail-closed).' },
   { name: 'telegram-webhook', class: 'webhook', called: false,
     note: 'Telegram callback, guarded by TELEGRAM_WEBHOOK_SECRET.' },
 
@@ -52,11 +52,13 @@ export const EDGE_FUNCTIONS: EdgeFunctionSpec[] = [
     note: 'Queue drain, intended to run on a schedule.' },
   { name: 'admin-summary', class: 'internal', called: false,
     note: 'Orphaned. INTERNAL_FN_SECRET; intended for a cron/monitor caller.' },
-  { name: 'concierge-ai', class: 'internal', called: false,
+  { name: 'concierge-ai', class: 'internal', called: true,
     note: 'Guest-request routing loop. Invoked by resort-agent-loop with the internal secret.' },
   { name: 'guest-requests-api', class: 'internal', called: false,
     note: 'Orphaned. INTERNAL_FN_SECRET.' },
-  { name: 'reservations-ai', class: 'internal', called: false,
+  { name: 'guest-whatsapp', class: 'internal', called: true,
+    note: 'Sends WhatsApp payment request via external Baileys bridge. Called by resort-operator executor. Fails closed on INTERNAL_FN_SECRET.' },
+  { name: 'reservations-ai', class: 'internal', called: true,
     note: 'Booking-issue detection. Invoked by resort-agent-loop with the internal secret.' },
 
   // ── staff ─────────────────────────────────────────────────────────────────
@@ -71,24 +73,27 @@ export const EDGE_FUNCTIONS: EdgeFunctionSpec[] = [
   { name: 'ops-coordinator', class: 'staff', called: true,
     note: 'Morning/evening operational brief.' },
 
-  // Deployed and guarded, but nothing in this repository calls them yet. They
+  // Deployed and guarded. `called` tracks real callers in this repo:
+  // LiveOpsDashboard (Admin → Live Ops) fetches today-ops, guest-search and
+  // forecast-7day directly. tours-today / orders-today / frontdesk-today /
+  // housekeeping / resort-agent-loop currently have no in-repo caller; they
   // are reachable endpoints, so they are guarded rather than assumed unused.
-  { name: 'forecast-7day', class: 'staff', called: false,
-    note: 'Orphaned: no frontend caller.' },
+  { name: 'forecast-7day', class: 'staff', called: true,
+    note: '7-day occupancy forecast. Called by the admin Live Ops dashboard.' },
   { name: 'frontdesk-today', class: 'staff', called: false,
-    note: 'Orphaned: no frontend caller.' },
-  { name: 'guest-search', class: 'staff', called: false,
-    note: 'Orphaned: returns guest PII, so it is staff-guarded regardless.' },
+    note: 'Orphaned: no in-repo caller. Today board for the front desk.' },
+  { name: 'guest-search', class: 'staff', called: true,
+    note: 'Guest PII search. Called by the admin Live Ops dashboard. Staff-guarded regardless.' },
   { name: 'housekeeping', class: 'staff', called: false,
     note: 'Orphaned: read-only summary. HousekeeperPage queries the table directly and does not use this.' },
   { name: 'orders-today', class: 'staff', called: false,
-    note: 'Orphaned: no frontend caller.' },
-  { name: 'resort-agent-loop', class: 'staff', called: false,
-    note: 'Orphaned: fans out to the other agent functions.' },
-  { name: 'today-ops', class: 'staff', called: false,
-    note: 'Orphaned: no frontend caller.' },
+    note: 'Orphaned: no in-repo caller.' },
+  { name: 'resort-agent-loop', class: 'staff', called: true,
+    note: 'Agent loop; fans out to concierge-ai / reservations-ai / send-telegram. Invoked by ResortOperatorPage.' },
+  { name: 'today-ops', class: 'staff', called: true,
+    note: 'Today snapshot. Called by the admin Live Ops dashboard.' },
   { name: 'tours-today', class: 'staff', called: false,
-    note: 'Orphaned: no frontend caller.' },
+    note: 'Orphaned: no in-repo caller.' },
 ];
 
 /** Functions no caller in this repository invokes. */

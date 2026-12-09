@@ -27,10 +27,23 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Signature verification placeholder
+    // Shared-secret verification. Fail closed: with no secret configured the
+    // endpoint refuses all writes; a wrong or missing signature gets a 401.
+    // Configure INTEGRATION_WEBHOOK_SECRET (supabase secrets set INTEGRATION_WEBHOOK_SECRET=...)
+    // and send it as the x-webhook-signature header from the sender.
+    const secret = Deno.env.get("INTEGRATION_WEBHOOK_SECRET");
+    if (!secret) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "integration-webhook is not configured (INTEGRATION_WEBHOOK_SECRET unset)" }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
     const signature = req.headers.get("x-webhook-signature");
-    if (!signature) {
-      console.warn("[integration-webhook] No signature header present — accepting in dev mode");
+    if (!signature || signature !== secret) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Invalid webhook signature" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const payload = await req.json();

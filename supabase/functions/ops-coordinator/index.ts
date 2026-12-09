@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin, requireInternal } from "../_shared/auth.ts";
-import { resolveModelConfig } from "../_shared/modelGateway.ts";
+import { resolveModelConfig, callModel } from "../_shared/modelGateway.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

@@ -1,4 +1,12 @@
-project_id = "bsuscgghuxolprxqvsro"
+# Local project name only (used by `supabase start`). It is NOT the remote
+# target: `supabase link --project-ref <ref>` writes supabase/.temp/project-ref
+# and that is what db push / functions deploy use.
+#
+# Do not paste a real project ref here. This file previously carried
+# "bsuscgghuxolprxqvsro", which belongs to the interactive-map project
+# (sanvicph-neon) — deploying from this repo would have written KAPWA
+# migrations into that unrelated project.
+project_id = "kapwa-hospitality-os"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Edge Function gateway configuration
@@ -37,9 +45,6 @@ verify_jwt = false
 verify_jwt = false
 
 # ── webhook ──────────────────────────────────────────────────────────────────
-[functions.sirvoy-webhook]
-verify_jwt = false
-
 [functions.integration-webhook]
 verify_jwt = false
 
@@ -50,6 +55,9 @@ verify_jwt = false
 # ── internal ─────────────────────────────────────────────────────────────────
 # Guarded by INTERNAL_FN_SECRET. Called by cron / server-to-server only.
 [functions.configure-telegram-webhook]
+verify_jwt = false
+
+[functions.guest-whatsapp]
 verify_jwt = false
 
 [functions.process-webhook-queue]

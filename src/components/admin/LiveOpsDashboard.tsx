@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { getStaffToken } from '@/lib/session';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -12,11 +13,15 @@ import {
 } from 'lucide-react';
 
 const BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-const AUTH = `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`;
+
+// Send the staff JWT when one was issued at login (post RLS cutover);
+// fall back to the publishable key pre-cutover, which the guards accept.
+const authHeader = () =>
+  `Bearer ${getStaffToken() ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`;
 
 const apiFetch = async (path: string) => {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { Authorization: AUTH },
+    headers: { Authorization: authHeader() },
   });
   if (!res.ok) throw new Error(`API ${res.status}: ${res.statusText}`);
   return res.json();

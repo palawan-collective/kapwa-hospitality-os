@@ -1,195 +1,79 @@
-import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
-import { Wifi, WifiOff, Copy, RefreshCw, CheckCircle, XCircle } from 'lucide-react';
+import { CalendarClock, BedDouble, Plane, Hotel, Globe, Mail } from 'lucide-react';
 
-const WEBHOOK_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sirvoy-webhook`;
+/**
+ * Channel & OTA integrations — coming soon.
+ *
+ * Resorts live and die by their channel mix: Booking.com, Agoda, Airbnb and
+ * Trip.com, usually pushed through a channel manager (Sirvoy, Cloudbeds).
+ * The Sirvoy webhook implementation exists but is parked in
+ * `supabase/disabled/` until it has proper signature verification — see
+ * supabase/disabled/README.md. Nothing on this screen is live; it exists so
+ * you can see what's coming and tell us what to switch on first.
+ */
+
+const CHANNELS = [
+  { name: 'Booking.com', via: 'via channel manager (Sirvoy / Cloudbeds)', icon: BedDouble },
+  { name: 'Agoda', via: 'via channel manager (Sirvoy / Cloudbeds)', icon: Hotel },
+  { name: 'Airbnb', via: 'via channel manager (Sirvoy / Cloudbeds)', icon: Globe },
+  { name: 'Trip.com', via: 'via channel manager (Sirvoy / Cloudbeds)', icon: Plane },
+] as const;
 
 const WebhookSettings = () => {
-  const [testing, setTesting] = useState(false);
-  const [healthStatus, setHealthStatus] = useState<'idle' | 'ok' | 'error'>('idle');
-  const [lastTestTime, setLastTestTime] = useState<string | null>(null);
-
-  const copyUrl = () => {
-    navigator.clipboard.writeText(WEBHOOK_URL);
-    toast.success('Webhook URL copied to clipboard');
-  };
-
-  const testHealth = async () => {
-    setTesting(true);
-    try {
-      const res = await fetch(WEBHOOK_URL, { method: 'GET' });
-      if (res.ok) {
-        setHealthStatus('ok');
-        toast.success('Webhook is healthy and responding');
-      } else {
-        setHealthStatus('error');
-        toast.error(`Webhook returned status ${res.status}`);
-      }
-    } catch {
-      setHealthStatus('error');
-      toast.error('Failed to reach webhook endpoint');
-    }
-    setLastTestTime(new Date().toLocaleTimeString());
-    setTesting(false);
-  };
-
-  const testNewBooking = async () => {
-    setTesting(true);
-    try {
-      const testPayload = {
-        version: "2.0",
-        generatedAt: new Date().toISOString(),
-        event: "new",
-        propertyId: 1,
-        bookingId: 99999,
-        bookingDate: new Date().toISOString(),
-        arrivalDate: "2026-12-25",
-        departureDate: "2026-12-28",
-        cancelled: false,
-        totalAdults: 2,
-        guest: {
-          firstName: "Test",
-          lastName: "Webhook",
-          phone: "+639001234567",
-          email: "test@webhook.com",
-          message: "This is a test booking from webhook settings"
-        },
-        guestReference: "TEST-001",
-        bookingSource: "Front desk",
-        rooms: [{
-          RoomTypeName: "Test Room",
-          RoomName: "G1",
-          RoomId: 1,
-          arrivalDate: "2026-12-25",
-          departureDate: "2026-12-28",
-          adults: 2,
-          quantity: 3,
-          price: 1500,
-          roomTotal: 4500,
-        }],
-        additionalItems: [],
-        currency: "PHP",
-        totalPrice: 4500,
-        totalSurcharges: 0,
-        totalPriceIncludingSurcharges: 4500,
-        payments: [],
-        invoices: []
-      };
-
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(testPayload),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        toast.success('Test booking created! Check your Reservations ledger for "Test Webhook" on Dec 25, 2026.');
-      } else {
-        toast.error(`Test failed: ${data.error || 'Unknown error'}`);
-      }
-    } catch (err) {
-      toast.error('Failed to send test booking');
-    }
-    setTesting(false);
-  };
-
-  const cleanupTest = async () => {
-    setTesting(true);
-    try {
-      // Send a cancel event for the test booking
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          version: "2.0",
-          generatedAt: new Date().toISOString(),
-          event: "canceled",
-          bookingId: 99999,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        toast.success('Test booking cleaned up');
-      } else {
-        toast.error('Cleanup failed');
-      }
-    } catch {
-      toast.error('Failed to clean up');
-    }
-    setTesting(false);
-  };
-
   return (
     <Card className="bg-card border-border">
       <CardHeader className="pb-3">
         <CardTitle className="font-display text-base flex items-center gap-2">
-          <Wifi className="w-4 h-4" />
-          Sirvoy Webhook Settings
+          <CalendarClock className="w-4 h-4" />
+          Channel &amp; OTA Connections
+          <Badge variant="outline" className="ml-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+            Coming soon
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Webhook URL */}
-        <div className="space-y-1.5">
-          <p className="font-body text-xs text-muted-foreground">Webhook URL (paste this in Sirvoy → Settings → Booking event webhook)</p>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 text-xs bg-secondary text-foreground p-2 rounded border border-border break-all font-mono">
-              {WEBHOOK_URL}
-            </code>
-            <Button size="icon" variant="outline" className="h-8 w-8 flex-shrink-0" onClick={copyUrl}>
-              <Copy className="w-3.5 h-3.5" />
-            </Button>
-          </div>
+        <p className="font-body text-xs text-muted-foreground leading-relaxed">
+          Two-way sync with the channels your guests book through — reservations, changes,
+          cancellations and modifications flow straight into the reservations board, and availability
+          flows back out so you never overbook. Nothing here is active yet; this is the roadmap.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {CHANNELS.map(({ name, via, icon: Icon }) => (
+            <div
+              key={name}
+              className="flex items-center gap-3 rounded-md border border-border/60 bg-muted/30 px-3 py-2.5 opacity-80"
+            >
+              <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="min-w-0">
+                <p className="font-body text-sm text-foreground leading-tight">{name}</p>
+                <p className="font-body text-[10px] text-muted-foreground leading-tight mt-0.5">{via}</p>
+              </div>
+              <Badge variant="outline" className="ml-auto text-[9px] uppercase tracking-wider text-muted-foreground shrink-0">
+                Planned
+              </Badge>
+            </div>
+          ))}
         </div>
 
-        {/* Health Check */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <Button size="sm" variant="outline" onClick={testHealth} disabled={testing} className="text-xs">
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${testing ? 'animate-spin' : ''}`} />
-            Test Health
-          </Button>
-          {healthStatus === 'ok' && (
-            <Badge variant="outline" className="text-green-400 border-green-400/30 text-xs">
-              <CheckCircle className="w-3 h-3 mr-1" /> Connected
-            </Badge>
-          )}
-          {healthStatus === 'error' && (
-            <Badge variant="outline" className="text-destructive border-destructive/30 text-xs">
-              <XCircle className="w-3 h-3 mr-1" /> Error
-            </Badge>
-          )}
-          {lastTestTime && (
-            <span className="text-xs text-muted-foreground">Last tested: {lastTestTime}</span>
-          )}
-        </div>
-
-        {/* Test Booking */}
         <div className="border-t border-border pt-3 space-y-2">
-          <p className="font-body text-xs text-muted-foreground">Send a test booking to verify the full sync pipeline</p>
-          <div className="flex gap-2 flex-wrap">
-            <Button size="sm" variant="outline" onClick={testNewBooking} disabled={testing} className="text-xs">
-              Send Test Booking
-            </Button>
-            <Button size="sm" variant="ghost" onClick={cleanupTest} disabled={testing} className="text-xs text-muted-foreground">
-              Clean Up Test Data
-            </Button>
-          </div>
-        </div>
-
-        {/* Setup Instructions */}
-        <div className="border-t border-border pt-3">
-          <p className="font-body text-xs font-medium text-foreground mb-1.5">Setup Instructions</p>
+          <p className="font-body text-xs font-medium text-foreground">How it will work</p>
           <ol className="font-body text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-            <li>Copy the webhook URL above</li>
-            <li>Go to <strong>Sirvoy → Settings → Sirvoy account → Booking event webhook</strong></li>
-            <li>Add a new webhook and paste the URL</li>
-            <li>Click "Test Health" above to verify connectivity</li>
-            <li>Optionally send a test booking to confirm full sync</li>
+            <li>Connect your channel manager (Sirvoy or Cloudbeds) with an API key or webhook secret</li>
+            <li>Bookings from Booking.com, Agoda, Airbnb and Trip.com appear on the board automatically</li>
+            <li>Changes and cancellations update the same reservation — no double entry</li>
+            <li>A direct webhook remains available for custom PMS setups</li>
           </ol>
         </div>
+
+        <a
+          href="mailto:agent@merqato.digital?subject=KAPWA%20—%20channel%20manager%20integration"
+          className="inline-flex items-center gap-1.5 font-body text-xs text-primary hover:underline"
+        >
+          <Mail className="w-3.5 h-3.5" />
+          Tell us which channel matters most to you
+        </a>
       </CardContent>
     </Card>
   );

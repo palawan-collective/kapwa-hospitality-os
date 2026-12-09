@@ -28,6 +28,58 @@ const businessError = (message: string, status = 200) =>
 
 const STAFF_JWT_TTL_SECONDS = 8 * 60 * 60; // 8 hours, matches the client session
 
+// ── PIN brute-force throttle ──────────────────────────────────────────────────
+// Best effort: Deno isolates are recycled, so this is not a durable lockout, but
+// it raises the cost of online PIN guessing from "unlimited" to 8 tries / 10 min
+// per account. A successful sign-in clears the counter.
+const PIN_WINDOW_MS = 10 * 60 * 1000;
+const PIN_MAX_FAILURES = 8;
+const pinAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function throttleRemainingSeconds(key: string): number {
+  const entry = pinAttempts.get(key);
+  if (!entry) return 0;
+  if (entry.resetAt <= Date.now()) {
+    pinAttempts.delete(key);
+    return 0;
+  }
+  return entry.count >= PIN_MAX_FAILURES
+    ? Math.max(1, Math.ceil((entry.resetAt - Date.now()) / 1000))
+    : 0;
+}
+
+function notePinFailure(key: string): void {
+  const now = Date.now();
+  const entry = pinAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    if (pinAttempts.size > 5000) pinAttempts.clear();
+    pinAttempts.set(key, { count: 1, resetAt: now + PIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearPinFailures(key: string): void {
+  pinAttempts.delete(key);
+}
+
+const pinKey = (name: string, ip: string) => `${name.trim().toLowerCase()}|${ip}`;
+
+function clientIp(req: Request): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("cf-connecting-ip") ||
+    "unknown"
+  );
+}
+
+function tooManyAttempts(retryAfter: number): Response {
+  return new Response(
+    JSON.stringify({ error: `Too many attempts. Try again in ${Math.ceil(retryAfter / 60)} minute(s).` }),
+    { status: 429, headers: { ...corsHeaders, ...jsonHeaders, "Retry-After": String(retryAfter) } },
+  );
+}
+
 function base64url(bytes: Uint8Array): string {
   let bin = '';
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -182,10 +234,15 @@ Deno.serve(async (req) => {
         if (!admin_name || !admin_pin) {
           return businessError('Admin authentication required to set a PIN');
         }
+        const adminKey = pinKey(String(admin_name), clientIp(req));
+        const retry = throttleRemainingSeconds(adminKey);
+        if (retry) return tooManyAttempts(retry);
         const adminAuth = await verifyAdminCredentials(supabase, admin_name, admin_pin);
         if (!adminAuth.ok) {
+          notePinFailure(adminKey);
           return businessError(adminAuth.message);
         }
+        clearPinFailures(adminKey);
       }
 
       const hash = await hashPin(pin);
@@ -198,6 +255,10 @@ Deno.serve(async (req) => {
       if (!name || !pin) {
         return businessError('name and pin required');
       }
+
+      const attemptKey = pinKey(String(name), clientIp(req));
+      const retry = throttleRemainingSeconds(attemptKey);
+      if (retry) return tooManyAttempts(retry);
 
       const nameLower = name.trim().toLowerCase();
       const { data: allActive } = await supabase.from('employees').select('*').eq('active', true);
@@ -214,12 +275,14 @@ Deno.serve(async (req) => {
 
       const valid = await verifyPin(pin, emp.password_hash);
       if (!valid) {
+        notePinFailure(attemptKey);
         return businessError('Invalid PIN');
       }
 
       const { data: perms } = await supabase.from('employee_permissions').select('permission').eq('employee_id', emp.id);
       const permList = (perms || []).map((p: any) => p.permission);
       const isAdmin = permList.includes('admin');
+      clearPinFailures(attemptKey);
       const { password_hash, ...safeEmp } = emp;
       const token = await mintStaffToken(emp, permList, isAdmin);
       return respond({ employee: safeEmp, isAdmin, permissions: permList, token });
@@ -229,6 +292,10 @@ Deno.serve(async (req) => {
       if (!name || !pin) {
         return businessError('name and pin required');
       }
+
+      const attemptKey = pinKey(String(name), clientIp(req));
+      const retry = throttleRemainingSeconds(attemptKey);
+      if (retry) return tooManyAttempts(retry);
 
       const adminNameLower = name.trim().toLowerCase();
       const { data: allActiveAdmin } = await supabase.from('employees').select('*').eq('active', true);
@@ -245,13 +312,17 @@ Deno.serve(async (req) => {
 
       const valid = await verifyPin(pin, emp.password_hash);
       if (!valid) {
+        notePinFailure(attemptKey);
         return businessError('Invalid PIN');
       }
 
       const { data: adminPerm } = await supabase.from('employee_permissions').select('permission').eq('employee_id', emp.id).eq('permission', 'admin');
       if (!adminPerm || adminPerm.length === 0) {
+        notePinFailure(attemptKey);
         return businessError('Access denied. Admin permission required.', 403);
       }
+
+      clearPinFailures(attemptKey);
 
       const { data: allPerms } = await supabase.from('employee_permissions').select('permission').eq('employee_id', emp.id);
       const permList = (allPerms || []).map((p: any) => p.permission);
@@ -268,6 +339,10 @@ Deno.serve(async (req) => {
         return businessError('New PIN must be at least 4 digits');
       }
 
+      const attemptKey = `change:${employee_id}|${clientIp(req)}`;
+      const retry = throttleRemainingSeconds(attemptKey);
+      if (retry) return tooManyAttempts(retry);
+
       const { data: emp, error } = await supabase.from('employees').select('id, password_hash').eq('id', employee_id).single();
       if (error || !emp) {
         return businessError('Employee not found', 404);
@@ -278,12 +353,14 @@ Deno.serve(async (req) => {
 
       const valid = await verifyPin(old_pin, emp.password_hash);
       if (!valid) {
+        notePinFailure(attemptKey);
         return businessError('Current PIN is incorrect');
       }
 
       const newHash = await hashPin(new_pin);
       const { error: updateErr } = await supabase.from('employees').update({ password_hash: newHash }).eq('id', employee_id);
       if (updateErr) throw updateErr;
+      clearPinFailures(attemptKey);
       return respond({ success: true });
     }
 

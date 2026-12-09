@@ -10,7 +10,7 @@ KAPWA is a full-stack resort operations system with:
 
 - **AI Resort Operator** - Autonomous agent that monitors operations, detects issues, and proposes actions
 - **TALA Guest Concierge** - AI chatbot for guest requests (text + voice)
-- **Reception & Reservations** - Calendar view, booking management, Sirvoy PMS sync
+- **Reception & Reservations** - Calendar view, booking management (OTA/channel-manager sync via webhooks is on the roadmap — see Admin → Resort Ops → Channels)
 - **Housekeeping & Maintenance** - Task boards, inspection checklists, performance tracking
 - **F&B Operations** - Menu management, order taking, kitchen display, cashier
 - **Staff Management** - Scheduling, timesheets, payroll, role-based access
@@ -33,19 +33,26 @@ KAPWA is a full-stack resort operations system with:
 
 ```sh
 # Clone
-git clone https://github.com/digitalnativepalawan/kapwa-resort-webapp.git
-cd kapwa-resort-webapp
+git clone https://github.com/sanvicpalawan/kapwa-hospitality-os.git
+cd kapwa-hospitality-os
 
 # Install
 npm install
 
 # Set up environment
 cp .env.example .env
-# Edit .env with your Supabase credentials
+# Edit .env with your Supabase credentials and generated secrets
 
-# Run
+# Run the UI
 npm run dev
+
+# In a second terminal: local agent runtime (AI guide, operator, Ollama)
+npm run dev:server
 ```
+
+New property? Follow [`docs/ONBOARDING.md`](docs/ONBOARDING.md) — env,
+migrations, first admin, the Setup checklist, AI provider and guest-portal
+test.
 
 ## Project Structure
 
@@ -110,9 +117,13 @@ See `.env.example` for the full list. Key variables:
 |----------|---------|
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon key |
-| `OPENROUTER_API_KEY` | AI model access |
+| `VITE_AGENT_RUNTIME_URL` | Local agent runtime, including `/api` |
+| `KAPWA_ADMIN_TOKEN` | Admin token for the local runtime |
+| `KAPWA_SETTINGS_ENCRYPTION_KEY` | Encrypts the stored OpenRouter key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side operator access (never in the browser) |
+| `INTERNAL_FN_SECRET` | Server-to-server edge function calls |
+| `OPENROUTER_API_KEY` | Optional AI fallback when none is saved in Admin |
 | `TELEGRAM_BOT_TOKEN` | Staff notifications |
-| `KAPWA_ADMIN_TOKEN` | Admin API authentication |
 
 ## Contributing
 
