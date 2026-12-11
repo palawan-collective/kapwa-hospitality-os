@@ -22,18 +22,22 @@ KAPWA is a full-stack resort operations system with:
 | Layer | Technology |
 |-------|-----------|
 | Frontend | Vite + React 18 + TypeScript |
-| UI | shadcn/ui + Tailwind CSS |
+| UI | shadcn/ui (Radix) + Tailwind CSS |
 | State | Zustand + TanStack React Query |
-| Backend | Supabase (PostgreSQL + Edge Functions) |
-| AI/LLM | OpenRouter (multi-provider) |
-| Voice | Python + LiveKit |
+| Routing | React Router |
+| Backend | Supabase (PostgreSQL + row-level security, 81 migration files) |
+| Online helper functions | Supabase Edge Functions (24 in `supabase/functions/`) |
+| Local helper program | Node.js + Express in `server/` — resort operator + AI guide (`npm run dev:server`, optional local Ollama) |
+| AI/LLM | OpenRouter (multi-provider) via Edge Functions and the local server |
+| Voice | Python + LiveKit in `voice-agent/` (own Vite frontend + Docker) |
+| Tests | Vitest |
 | Hosting | Vercel (frontend) + Supabase Cloud (backend) |
 
 ## Quick Start
 
 ```sh
 # Clone
-git clone https://github.com/sanvicpalawan/kapwa-hospitality-os.git
+git clone https://github.com/palawan-collective/kapwa-hospitality-os.git
 cd kapwa-hospitality-os
 
 # Install
@@ -57,28 +61,118 @@ test.
 ## Project Structure
 
 ```
-kapwa-resort-webapp/
-├── src/                    # React frontend
-│   ├── pages/              # Route pages (25)
-│   ├── components/         # UI components by domain
-│   │   ├── admin/          # Admin dashboard components
-│   │   ├── reception/      # Reception & calendar
-│   │   ├── rooms/          # Room management & billing
-│   │   ├── service/        # F&B, cashier, tours
-│   │   ├── employee/       # Employee portal
-│   │   ├── guest/          # Guest portal & TALA chat
-│   │   └── ui/             # shadcn/ui primitives
-│   ├── hooks/              # Custom React hooks
-│   └── lib/                # Business logic & utilities
-├── server/                 # Node.js agent runtime
-│   ├── index.js            # Express API server
-│   ├── agent/              # Resort operator agent
-│   └── lib/                # LLM model runtime
-├── supabase/               # Supabase backend
-│   ├── functions/          # 25 Edge Functions
-│   └── migrations/         # 65 SQL migrations
-├── voice-agent/            # Python voice AI (LiveKit)
-└── docs/                   # Architecture documentation
+kapwa-hospitality-os/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                  # Automated checks on every push
+├── docs/                           # Guides and security scripts
+│   ├── ONBOARDING.md               # New property setup, step by step
+│   ├── RESORT_OPERATOR_RUNTIME.md  # How the operator helper runs
+│   ├── RESORT_OPERATOR_SETUP.md
+│   ├── GUEST_REQUEST_CLOSED_LOOP.md
+│   ├── KAPWA-OS-COMMERCIAL-PILOT-PLAN.md
+│   └── security/                   # Database lock-down (RLS) + rollback scripts
+├── public/                         # Logos, favicon, robots.txt
+├── server/                         # Local helper program (runs on your machine)
+│   ├── index.js                    # Main local server
+│   ├── agent/
+│   │   └── resort-operator.js      # Resort operator helper
+│   ├── lib/
+│   │   └── model-runtime.js        # AI model connection (OpenRouter / Ollama)
+│   ├── guest-concierge-system-prompt.md
+│   └── package.json
+├── src/                            # The resort screens (what staff and guests use)
+│   ├── pages/                      # 25 screens: Admin, Reception, Guest Portal,
+│   │                               # Kitchen, Bar, Housekeeper, Maintenance,
+│   │                               # Resort Operator, employee and service pages
+│   ├── components/                 # Reusable screen pieces, grouped by job
+│   │   ├── admin/                  # Admin dashboard pieces (48 files)
+│   │   ├── reception/              # Front desk and calendar
+│   │   ├── rooms/                  # Rooms and billing
+│   │   ├── service/                # F&B, tours, waitstaff
+│   │   ├── employee/               # Employee portal pieces
+│   │   ├── guest/                  # Guest portal and TALA chat pieces
+│   │   ├── staff/                  # Shared staff navigation and tools
+│   │   ├── cashier/                # Cashier pieces
+│   │   ├── housekeeping/           # Housekeeping pieces
+│   │   ├── integration/            # Channel / integration pieces
+│   │   ├── luxury/                 # Premium presentation pieces
+│   │   └── ui/                     # Shared buttons, menus, dialogs (shadcn/ui)
+│   ├── hooks/                      # Shared helpers for screens (billing, rooms, permissions…)
+│   ├── lib/                        # Shared business helpers (orders, invoices, Telegram,
+│   │                               # permissions, image compression, audit log…) + tests
+│   ├── integrations/
+│   │   └── supabase/               # Connection to the online database
+│   ├── test/                       # Test setup
+│   ├── assets/                     # Menu reference image
+│   ├── App.tsx                     # Main app — all routes
+│   ├── main.tsx                    # App entry point
+│   ├── index.css                   # Tailwind styles
+│   └── vite-env.d.ts
+├── supabase/                       # Online database + online helper functions
+│   ├── migrations/                 # 81 dated database change files, applied in order
+│   ├── ALL_MIGRATIONS_COMBINED.sql         # All migrations in one file
+│   ├── ALL_MIGRATIONS_COMBINED.guarded.sql # Same, with safety checks (Dec 11)
+│   ├── config.toml
+│   ├── disabled/
+│   │   └── sirvoy-webhook/         # Parked — not active
+│   └── functions/                  # 24 online helper functions + _shared
+│       ├── concierge-ai/           # TALA guest concierge (AI)
+│       ├── guest-chat/             # Guest chat
+│       ├── guest-whatsapp/         # Guest WhatsApp
+│       ├── guest-requests-api/     # Guest requests
+│       ├── resort-operator/        # Operator chat backend
+│       ├── resort-operator-execute/# Operator actions
+│       ├── resort-agent-loop/      # Operator background loop
+│       ├── ops-coordinator/        # Operations coordination
+│       ├── reservations-ai/        # Reservations helper
+│       ├── employee-auth/          # Employee sign-in
+│       ├── scan-receipt/           # Receipt scanning
+│       ├── telegram-webhook/       # Telegram incoming messages
+│       ├── send-telegram/          # Telegram outgoing messages
+│       └── …                       # Plus: admin-summary, frontdesk-today, today-ops,
+│                                   # orders-today, tours-today, housekeeping, forecast-7day,
+│                                   # guest-search, integration-webhook, process-webhook-queue,
+│                                   # configure-telegram-webhook, _shared
+├── voice-agent/                    # TALA voice helper (Python + LiveKit)
+│   ├── agent/
+│   │   ├── livekit_agent.py        # Voice session entry point
+│   │   ├── orchestrator.py         # Conversation flow
+│   │   ├── persona.py              # TALA personality
+│   │   ├── llm_client.py           # AI model connection
+│   │   ├── token_server.py         # Voice sign-in tokens
+│   │   ├── supabase_client.py      # Online database connection
+│   │   ├── tool_registry.py        # Tools the voice agent may use
+│   │   ├── config.py
+│   │   ├── loops/                  # Planner → execution → repair → verification
+│   │   ├── memory/
+│   │   │   └── guest_memory.py     # Remembers guest details
+│   │   └── tools/                  # Voice tools: booking, discovery, info, ops
+│   ├── frontend/                   # Small voice screen (own Vite app)
+│   │   └── src/                    # Mic button, voice hook, token client
+│   ├── docker/                     # Dockerfile.agent, Dockerfile.frontend, nginx.conf
+│   ├── docker-compose.yml
+│   ├── supabase_migrations/
+│   │   └── 0001_tala_memory_and_faq.sql
+│   └── docs/
+│       └── sample-conversations.md
+├── migration-report.json           # Database check report (Dec 11)
+├── index.html
+├── vite.config.ts                  # Frontend build settings
+├── tailwind.config.ts
+├── postcss.config.js
+├── tsconfig.json                   # TypeScript settings (x3 files)
+├── vitest.config.ts                # Test settings
+├── eslint.config.js                # Code style checks
+├── components.json                 # shadcn/ui settings
+├── vercel.json                     # Hosting settings
+├── package.json                    # App settings + command list
+├── package-lock.json
+├── bun.lock / bun.lockb
+├── .env.example                    # Settings template — copy to .env, never commit .env
+├── .gitignore
+├── LICENSE
+└── README.md                       # This file
 ```
 
 ## Deployment
