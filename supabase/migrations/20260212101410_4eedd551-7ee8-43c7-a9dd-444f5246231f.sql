@@ -9,7 +9,7 @@ CREATE TABLE public.settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Units table (rooms/glamping)
+-- Units table (rooms)
 CREATE TABLE public.units (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name TEXT NOT NULL,
@@ -75,7 +75,6 @@ INSERT INTO public.settings (kitchen_whatsapp_number) VALUES ('');
 
 -- Seed units
 INSERT INTO public.units (unit_name) VALUES 
-  ('Glamping 01'), ('Glamping 02'), ('Glamping 03'), ('Glamping 04'), ('Glamping 05'),
   ('Room 01'), ('Room 02'), ('Room 03');
 
 -- Seed tables

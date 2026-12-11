@@ -7,6 +7,38 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { Plus, Trash2, Pencil, Check, X, BedDouble } from 'lucide-react';
 
+const STANDARD_ROOM_TYPE_GROUPS = [
+  {
+    label: 'Standard & Bed-Based Rooms',
+    types: [
+      { name: 'Single Room', description: 'Built for one guest, usually with one single or twin bed.' },
+      { name: 'Double Room', description: 'Designed for two guests, typically with one double or queen bed.' },
+      { name: 'Twin Room', description: 'Comes with two separate single or twin beds.' },
+      { name: 'Triple / Quad Room', description: 'Set up for three or four guests using a mix of larger beds, twin beds, or extra rollaway beds.' },
+      { name: 'King / Queen Room', description: 'Named for the size of the main bed rather than the headcount, often offering a bit more floor space.' },
+    ],
+  },
+  {
+    label: 'Upgraded & Multi-Space Options',
+    types: [
+      { name: 'Deluxe Room', description: 'Bigger, better located, or nicer-looking than a standard room, often with upgraded views or finishes.' },
+      { name: 'Studio', description: 'A single open room that combines sleeping, lounging, and sometimes a small kitchenette.' },
+      { name: 'Suite', description: 'Has a separate living or sitting area in addition to the bedroom, and sometimes a dining space or wet bar.' },
+      { name: 'Junior Suite', description: 'Smaller than a full suite, usually featuring one open space with a distinct seating or lounge area.' },
+      { name: 'Connecting / Adjoining Rooms', description: 'Two separate rooms linked by an interior door (connecting) or simply next to each other (adjoining), handy for families or groups.' },
+    ],
+  },
+  {
+    label: 'Resort & Specialty Stays',
+    types: [
+      { name: 'Villa', description: 'A standalone or semi-detached unit with extra privacy, often including a patio, garden, kitchen, or private pool.' },
+      { name: 'Bungalow or Cottage', description: 'A low-rise, cozy, standalone or duplex unit common at beach, island, or nature resorts.' },
+      { name: 'Cabana', description: 'A room or structure right beside a pool or beach, often used for lounging or changing as well as staying.' },
+      { name: 'Penthouse', description: 'A top-floor room or suite with larger square footage, high-end finishes, and wide views or terrace space.' },
+    ],
+  },
+];
+
 const RoomSetup = () => {
   const qc = useQueryClient();
 
@@ -27,6 +59,7 @@ const RoomSetup = () => {
   });
 
   const [newRoomType, setNewRoomType] = useState('');
+  const [selectedStandardType, setSelectedStandardType] = useState('');
   const [editingRoomTypeId, setEditingRoomTypeId] = useState<string | null>(null);
   const [editingRoomTypeName, setEditingRoomTypeName] = useState('');
 
@@ -36,6 +69,31 @@ const RoomSetup = () => {
     setNewRoomType('');
     qc.invalidateQueries({ queryKey: ['room-types'] });
     toast.success('Room type added');
+  };
+
+  const addStandardRoomType = async () => {
+    if (!selectedStandardType) return;
+    const exists = roomTypes.some((rt: any) => rt.name === selectedStandardType);
+    if (exists) {
+      toast.info('That room type already exists');
+      return;
+    }
+    await supabase.from('room_types').insert({ name: selectedStandardType });
+    setSelectedStandardType('');
+    qc.invalidateQueries({ queryKey: ['room-types'] });
+    toast.success('Room type added');
+  };
+
+  const addAllStandardRoomTypes = async () => {
+    const existingNames = new Set(roomTypes.map((rt: any) => rt.name));
+    const toInsert = STANDARD_ROOM_TYPE_GROUPS.flatMap(group => group.types.map(t => t.name)).filter(name => !existingNames.has(name));
+    if (toInsert.length === 0) {
+      toast.info('All standard room types already added');
+      return;
+    }
+    await supabase.from('room_types').insert(toInsert.map(name => ({ name })));
+    qc.invalidateQueries({ queryKey: ['room-types'] });
+    toast.success('Standard room types added');
   };
 
   const deleteRoomType = async (id: string) => {
@@ -118,6 +176,40 @@ const RoomSetup = () => {
               )}
             </div>
           ))}
+          <div className="space-y-2 border border-border rounded-lg p-3">
+            <p className="font-body text-xs text-muted-foreground">Quick add a standard resort room type</p>
+            <div className="flex gap-2">
+              <Select value={selectedStandardType} onValueChange={setSelectedStandardType}>
+                <SelectTrigger className="bg-secondary border-border text-foreground font-body flex-1">
+                  <SelectValue placeholder="Choose a standard room type" />
+                </SelectTrigger>
+                <SelectContent className="bg-card border-border max-h-72">
+                  {STANDARD_ROOM_TYPE_GROUPS.map(group => (
+                    <div key={group.label}>
+                      <p className="font-body text-[11px] uppercase tracking-wider text-muted-foreground px-2 py-1.5">{group.label}</p>
+                      {group.types.map(type => {
+                        const exists = roomTypes.some((rt: any) => rt.name === type.name);
+                        return (
+                          <SelectItem key={type.name} value={type.name} disabled={exists} className="text-foreground font-body text-xs">
+                            {type.name}{exists ? ' (added)' : ''}
+                          </SelectItem>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={addStandardRoomType} disabled={!selectedStandardType} variant="outline">Add</Button>
+            </div>
+            {selectedStandardType && (
+              <p className="font-body text-xs text-muted-foreground">
+                {STANDARD_ROOM_TYPE_GROUPS.flatMap(g => g.types).find(t => t.name === selectedStandardType)?.description}
+              </p>
+            )}
+            <Button variant="ghost" size="sm" className="h-7 text-xs font-body" onClick={addAllStandardRoomTypes}>
+              Add all standard types
+            </Button>
+          </div>
           <div className="flex gap-2">
             <Input value={newRoomType} onChange={e => setNewRoomType(e.target.value)} placeholder="New room type (e.g. Suite)"
               className="bg-secondary border-border text-foreground font-body" onKeyDown={e => e.key === 'Enter' && addRoomType()} />

@@ -55,7 +55,6 @@ CREATE POLICY "Public insert orders" ON public.orders FOR INSERT TO anon, authen
 CREATE POLICY "Public read orders" ON public.orders FOR SELECT TO anon, authenticated USING (true);
 INSERT INTO public.settings (kitchen_whatsapp_number) VALUES ('');
 INSERT INTO public.units (unit_name) VALUES
-  ('Glamping 01'), ('Glamping 02'), ('Glamping 03'), ('Glamping 04'), ('Glamping 05'),
   ('Room 01'), ('Room 02'), ('Room 03');
 INSERT INTO public.resort_tables (table_name) VALUES
   ('Table 1'), ('Table 2'), ('Table 3'), ('Table 4'), ('Table 5');

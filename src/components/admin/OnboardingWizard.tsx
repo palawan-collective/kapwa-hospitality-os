@@ -263,7 +263,7 @@ const OnboardingWizard = ({ onGoToTab }: OnboardingWizardProps) => {
     {
       key: 'rooms',
       title: 'Create rooms or units',
-      detail: 'Reception, housekeeping and the guest portal all read from this list.',
+      detail: 'Add your rooms, then pick a standard resort room type for each (Single, Double, Suite, Villa…). Reception, housekeeping and the guest portal all read from this list.',
       done: counts.units > 0,
       optional: false,
       icon: Database,
