@@ -1,5 +1,6 @@
 -- Remove legacy glamping units seeded by early migrations.
 DELETE FROM public.units WHERE unit_name ILIKE 'Glamping%';
+DELETE FROM public.resort_ops_units WHERE name ILIKE 'Glamping%';
 
 -- Seed standard resort room types for onboarding selection.
 -- Properties can delete types they do not use in Admin -> Room Setup.
