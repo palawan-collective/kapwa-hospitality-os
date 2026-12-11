@@ -1,0 +1,1751 @@
+{
+  "applied": [
+    "20260212101410_4eedd551-7ee8-43c7-a9dd-444f5246231f.sql",
+    "20260212101715_26f83c34-620d-4fc5-88c4-f033a9e636f5.sql",
+    "20260212104144_fcc49aee-25de-4d9f-a0d7-8242515b1a27.sql",
+    "20260212113747_57e87925-353e-4a5a-9816-1b404d2e86e5.sql",
+    "20260212123734_521eb2af-98ad-442f-a3e5-1c831d8bd283.sql",
+    "20260212124738_eb7003fe-9c34-405f-9164-9817bfdd37d9.sql",
+    "20260214043338_86ab5ff4-ae06-4ae2-abfa-a4a6b04d5b06.sql",
+    "20260214045652_37cdd8a1-e902-4ab3-be8c-3ee2a793014b.sql",
+    "20260214050119_6a0ab4ac-a20b-405e-a942-e4ca1943d918.sql",
+    "20260215032947_bebdf48d-bf9b-4501-87b1-e55bf51a9b3d.sql",
+    "20260215053201_17eb8bd3-7cf4-4d0e-9ee5-3002fcf76f3c.sql",
+    "20260215072654_8cf7c986-87b7-47fd-879a-abc56bfe6c03.sql",
+    "20260216102132_4ca342f8-70dc-43a7-9642-0332f4b08f04.sql",
+    "20260216102859_e8270259-2e12-4d3d-9167-af263d2c5f3f.sql",
+    "20260217063544_5019d24e-2b3c-4ddb-8c8f-c3c7a29abd91.sql",
+    "20260217101832_82425dd1-bcbc-4245-8d64-5194fb081fa3.sql",
+    "20260218010457_abc61ce8-ae43-40f4-b30d-c0082f1b4d49.sql",
+    "20260218020759_80bc7910-e924-4331-8738-1033b97ed395.sql",
+    "20260219043104_9528406e-cd20-4a85-bb23-85218f985136.sql",
+    "20260227114834_7a13bfd7-e241-40ab-943d-7306aea2d87b.sql",
+    "20260227115817_d126ee2c-0b3f-487f-8e65-a2c3329f352f.sql",
+    "20260227121457_28909d7c-6fa1-40da-b155-3751a42d9feb.sql",
+    "20260227123712_298573bd-cc2e-445e-b92c-006142a9701e.sql",
+    "20260228004608_8e5bb3bd-49eb-4c41-acaa-789ebe16fdd6.sql",
+    "20260228011244_03264762-5ec1-403a-9783-89660cae147f.sql",
+    "20260228014150_41322871-d130-416a-b7e2-4a9843dbe72a.sql",
+    "20260228014936_13712308-54a8-4174-92f0-5e35a1379f95.sql",
+    "20260228055415_9684238a-2261-40a7-9eb8-3a3512d2db09.sql",
+    "20260228073702_8be8e565-1eba-49fa-8aa5-c0ed372f989e.sql",
+    "20260228081654_cb16ecab-531c-45d8-b54f-24adc42e50db.sql",
+    "20260302002323_e0d18a5c-4a33-43c7-b3f0-5d4a3c3af8c6.sql",
+    "20260302012110_ca0d3c4a-253f-46ce-b9b9-662a7d474dde.sql",
+    "20260302012811_cab81fb7-6f40-4a41-b70f-5924b76fb823.sql",
+    "20260302014649_bd42f097-36ff-478b-8fdd-1ffd5e76d05d.sql",
+    "20260302015847_290d3185-072b-40a4-a155-becdd1e2db9c.sql",
+    "20260302085851_bfb25887-4c62-4e53-910e-e76006f9b943.sql",
+    "20260302091931_ab3f6bd4-bbc7-4a2e-92f5-cc4e4182236f.sql",
+    "20260302092751_bda59180-d1a5-4cc3-b565-42b0755ed3c9.sql",
+    "20260302120502_dd31c40b-9feb-44ff-ac42-ee84c754473d.sql",
+    "20260302124212_c90c6169-dacb-40de-a167-04f784fd85e9.sql",
+    "20260302132947_ac24601f-31b9-4f36-9c63-c33a6a9cbf24.sql",
+    "20260302133041_19441993-0e0c-41a8-9867-92e93ad1a4f1.sql",
+    "20260303112102_71f06696-4c8e-4f9e-bf88-0b86e7b15665.sql",
+    "20260303121118_c5a511f4-a7d0-4a70-a9e6-c4783e88237a.sql",
+    "20260307045547_9fd963a7-8551-45e5-baa5-adbcd35d21b6.sql",
+    "20260307071824_8c86df1e-b36b-4306-8ffc-ad91d8177c10.sql",
+    "20260308231056_493460f3-1335-4c73-9ed3-268b1ab3fa7b.sql",
+    "20260308232319_82f38d01-1fde-4f50-b01e-81df88182b93.sql",
+    "20260309020315_db261881-332e-482b-9884-f432c082099c.sql",
+    "20260309033514_c1d86107-1d78-4bc3-9195-6dce42e469fe.sql",
+    "20260310042520_37726fdf-9e9e-4d9f-a0cb-25b3104ca3eb.sql",
+    "20260310044502_4aa5442a-c94b-4fea-84f0-a1b053515cf0.sql",
+    "20260310081109_4e9ddc81-28df-4c5a-b3f7-ea47cbde9741.sql",
+    "20260310093434_194dd34a-5409-499f-94aa-4cdf306c5e44.sql",
+    "20260310095248_b17bab74-09f5-4c1c-abbf-6eaa1e501673.sql",
+    "20260310095600_a712776e-91c6-4804-94e4-9aa5d0dd2534.sql",
+    "20260310104239_4ba84979-74f3-4a3d-bcab-59950d741e27.sql",
+    "20260311013816_6e69da48-5eec-4be9-8054-9471d25756ae.sql",
+    "20260311030219_6b0ca933-fc96-4d33-955d-f3d5bca2828e.sql",
+    "20260314011303_75ba0d3b-fb97-448f-9a94-be328381ce34.sql",
+    "20260314021410_972eb5f5-2171-4545-adf2-1d55a78ef6e2.sql",
+    "20260314054834_1b80ea22-f97c-44a5-a0cc-5763c5b5b4aa.sql",
+    "20260317043522_d64a6c3b-73c3-4f4c-99fa-7652990d9619.sql",
+    "20260319004001_dee930b2-0c79-441b-9172-8da3a975df36.sql",
+    "20260502105205_a896c3e2-7a03-4b45-ae5c-645d4b4e63e6.sql",
+    "20260707025328_44736af3-837a-4e51-b651-e626946417e4.sql",
+    "20260707025356_f3fb66c6-f608-4b31-9720-9daf6a5ce138.sql",
+    "20260707035810_fb9757dd-9d95-4b30-be47-1e58ae166eda.sql",
+    "20260707093000_guest_bot_memory.sql",
+    "20260712053000_close_guest_request_loop.sql",
+    "20260712080000_ops_cases.sql",
+    "20260712081000_operator_schedule.sql",
+    "20260713025613_31c87436-3513-46e7-b4ed-ca30e56c93c2.sql",
+    "20260713120000_agent_provider_settings.sql",
+    "20260715000000_kapwa_tenants.sql",
+    "20260727120000_reconcile_rls_phase2.sql",
+    "20260813024558_031b18ed-78e5-4c98-90f3-183cd0a270f3.sql"
+  ],
+  "fallback": [
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "statements": 124,
+      "skipped": 92
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "statements": 358,
+      "skipped": 239
+    }
+  ],
+  "skipped": [
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"settings\" already exists\n",
+      "head": "-- ==== 20260212101410 ==== CREATE TABLE public.settings ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, kitchen_whatsapp_number T"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"units\" already exists\n",
+      "head": "CREATE TABLE public.units ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, unit_name TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_tables\" already exists\n",
+      "head": "CREATE TABLE public.resort_tables ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, table_name TEXT NOT NULL, active BOOLEAN NOT NUL"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"menu_items\" already exists\n",
+      "head": "CREATE TABLE public.menu_items ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL DEFAULT "
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"orders\" already exists\n",
+      "head": "CREATE TABLE public.orders ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, order_type TEXT NOT NULL DEFAULT 'WalkIn', location_det"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read settings\" for table \"settings\" already exists\n",
+      "head": "CREATE POLICY \"Public read settings\" ON public.settings FOR SELECT TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read units\" for table \"units\" already exists\n",
+      "head": "CREATE POLICY \"Public read units\" ON public.units FOR SELECT TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read tables\" for table \"resort_tables\" already exists\n",
+      "head": "CREATE POLICY \"Public read tables\" ON public.resort_tables FOR SELECT TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read menu\" for table \"menu_items\" already exists\n",
+      "head": "CREATE POLICY \"Public read menu\" ON public.menu_items FOR SELECT TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert orders\" for table \"orders\" already exists\n",
+      "head": "CREATE POLICY \"Public insert orders\" ON public.orders FOR INSERT TO anon, authenticated WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read orders\" for table \"orders\" already exists\n",
+      "head": "CREATE POLICY \"Public read orders\" ON public.orders FOR SELECT TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_settings_updated_at\" for relation \"settings\" already exists\n",
+      "head": "CREATE TRIGGER update_settings_updated_at BEFORE UPDATE ON public.settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column()"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update settings\" for table \"settings\" already exists\n",
+      "head": "-- ==== 20260212101715 ==== CREATE POLICY \"Public update settings\" ON public.settings FOR UPDATE TO anon, authenticated USING (true) WITH CH"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert units\" for table \"units\" already exists\n",
+      "head": "CREATE POLICY \"Public insert units\" ON public.units FOR INSERT TO anon, authenticated WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update units\" for table \"units\" already exists\n",
+      "head": "CREATE POLICY \"Public update units\" ON public.units FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete units\" for table \"units\" already exists\n",
+      "head": "CREATE POLICY \"Public delete units\" ON public.units FOR DELETE TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert tables\" for table \"resort_tables\" already exists\n",
+      "head": "CREATE POLICY \"Public insert tables\" ON public.resort_tables FOR INSERT TO anon, authenticated WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update tables\" for table \"resort_tables\" already exists\n",
+      "head": "CREATE POLICY \"Public update tables\" ON public.resort_tables FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete tables\" for table \"resort_tables\" already exists\n",
+      "head": "CREATE POLICY \"Public delete tables\" ON public.resort_tables FOR DELETE TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert menu\" for table \"menu_items\" already exists\n",
+      "head": "CREATE POLICY \"Public insert menu\" ON public.menu_items FOR INSERT TO anon, authenticated WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update menu\" for table \"menu_items\" already exists\n",
+      "head": "CREATE POLICY \"Public update menu\" ON public.menu_items FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete menu\" for table \"menu_items\" already exists\n",
+      "head": "CREATE POLICY \"Public delete menu\" ON public.menu_items FOR DELETE TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update orders\" for table \"orders\" already exists\n",
+      "head": "CREATE POLICY \"Public update orders\" ON public.orders FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete orders\" for table \"orders\" already exists\n",
+      "head": "CREATE POLICY \"Public delete orders\" ON public.orders FOR DELETE TO anon, authenticated USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_orders_updated_at\" for relation \"orders\" already exists\n",
+      "head": "CREATE TRIGGER update_orders_updated_at BEFORE UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column()"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"tabs\" already exists\n",
+      "head": "-- ==== 20260212113747 ==== CREATE TABLE public.tabs ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, location_type TEXT NOT NULL D"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read tabs\" for table \"tabs\" already exists\n",
+      "head": "CREATE POLICY \"Public read tabs\" ON public.tabs FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert tabs\" for table \"tabs\" already exists\n",
+      "head": "CREATE POLICY \"Public insert tabs\" ON public.tabs FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update tabs\" for table \"tabs\" already exists\n",
+      "head": "CREATE POLICY \"Public update tabs\" ON public.tabs FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete tabs\" for table \"tabs\" already exists\n",
+      "head": "CREATE POLICY \"Public delete tabs\" ON public.tabs FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"tab_id\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN tab_id UUID REFERENCES public.tabs(id)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"service_charge\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN service_charge NUMERIC NOT NULL DEFAULT 0"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_profile\" already exists\n",
+      "head": "-- ==== 20260212123734 ==== CREATE TABLE public.resort_profile ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, logo_url text DEFAU"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_profile\" for table \"resort_profile\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_profile\" ON public.resort_profile FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_profile\" for table \"resort_profile\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_profile\" ON public.resort_profile FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_profile\" for table \"resort_profile\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_profile\" ON public.resort_profile FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read logos\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public read logos\" ON storage.objects FOR SELECT USING (bucket_id = 'logos')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public upload logos\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public upload logos\" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'logos')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update logos\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public update logos\" ON storage.objects FOR UPDATE USING (bucket_id = 'logos') WITH CHECK (bucket_id = 'logos')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete logos\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public delete logos\" ON storage.objects FOR DELETE USING (bucket_id = 'logos')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"logo_size\" of relation \"resort_profile\" already exists\n",
+      "head": "-- ==== 20260212124738 ==== ALTER TABLE public.resort_profile ADD COLUMN logo_size integer DEFAULT 128"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert settings\" for table \"settings\" already exists\n",
+      "head": "-- ==== 20260214043338 ==== CREATE POLICY \"Public insert settings\" ON public.settings FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"order_types\" already exists\n",
+      "head": "-- ==== 20260214045652 ==== CREATE TABLE public.order_types ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, label text NOT NULL, t"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read order_types\" for table \"order_types\" already exists\n",
+      "head": "CREATE POLICY \"Public read order_types\" ON public.order_types FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert order_types\" for table \"order_types\" already exists\n",
+      "head": "CREATE POLICY \"Public insert order_types\" ON public.order_types FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update order_types\" for table \"order_types\" already exists\n",
+      "head": "CREATE POLICY \"Public update order_types\" ON public.order_types FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete order_types\" for table \"order_types\" already exists\n",
+      "head": "CREATE POLICY \"Public delete order_types\" ON public.order_types FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"menu_categories\" already exists\n",
+      "head": "-- ==== 20260214050119 ==== CREATE TABLE public.menu_categories ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name TEXT NOT NULL"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read menu_categories\" for table \"menu_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public read menu_categories\" ON public.menu_categories FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert menu_categories\" for table \"menu_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public insert menu_categories\" ON public.menu_categories FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update menu_categories\" for table \"menu_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public update menu_categories\" ON public.menu_categories FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete menu_categories\" for table \"menu_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public delete menu_categories\" ON public.menu_categories FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"employees\" already exists\n",
+      "head": "-- ==== 20260215032947 ==== CREATE TABLE public.employees ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name TEXT NOT NULL, hour"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read employees\" for table \"employees\" already exists\n",
+      "head": "CREATE POLICY \"Public read employees\" ON public.employees FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert employees\" for table \"employees\" already exists\n",
+      "head": "CREATE POLICY \"Public insert employees\" ON public.employees FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update employees\" for table \"employees\" already exists\n",
+      "head": "CREATE POLICY \"Public update employees\" ON public.employees FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete employees\" for table \"employees\" already exists\n",
+      "head": "CREATE POLICY \"Public delete employees\" ON public.employees FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"employee_shifts\" already exists\n",
+      "head": "CREATE TABLE public.employee_shifts ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id UUID NOT NULL REFERENCES public.em"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read employee_shifts\" for table \"employee_shifts\" already exists\n",
+      "head": "CREATE POLICY \"Public read employee_shifts\" ON public.employee_shifts FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert employee_shifts\" for table \"employee_shifts\" already exists\n",
+      "head": "CREATE POLICY \"Public insert employee_shifts\" ON public.employee_shifts FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update employee_shifts\" for table \"employee_shifts\" already exists\n",
+      "head": "CREATE POLICY \"Public update employee_shifts\" ON public.employee_shifts FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete employee_shifts\" for table \"employee_shifts\" already exists\n",
+      "head": "CREATE POLICY \"Public delete employee_shifts\" ON public.employee_shifts FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"ingredients\" already exists\n",
+      "head": "-- ==== 20260215053201 ==== CREATE TABLE public.ingredients ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name TEXT NOT NULL, un"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read ingredients\" for table \"ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public read ingredients\" ON public.ingredients FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert ingredients\" for table \"ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public insert ingredients\" ON public.ingredients FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update ingredients\" for table \"ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public update ingredients\" ON public.ingredients FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete ingredients\" for table \"ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public delete ingredients\" ON public.ingredients FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"recipe_ingredients\" already exists\n",
+      "head": "CREATE TABLE public.recipe_ingredients ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, menu_item_id UUID NOT NULL REFERENCES publi"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read recipe_ingredients\" for table \"recipe_ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public read recipe_ingredients\" ON public.recipe_ingredients FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert recipe_ingredients\" for table \"recipe_ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public insert recipe_ingredients\" ON public.recipe_ingredients FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update recipe_ingredients\" for table \"recipe_ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public update recipe_ingredients\" ON public.recipe_ingredients FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete recipe_ingredients\" for table \"recipe_ingredients\" already exists\n",
+      "head": "CREATE POLICY \"Public delete recipe_ingredients\" ON public.recipe_ingredients FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"inventory_logs\" already exists\n",
+      "head": "CREATE TABLE public.inventory_logs ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, ingredient_id UUID NOT NULL REFERENCES public.i"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read inventory_logs\" for table \"inventory_logs\" already exists\n",
+      "head": "CREATE POLICY \"Public read inventory_logs\" ON public.inventory_logs FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert inventory_logs\" for table \"inventory_logs\" already exists\n",
+      "head": "CREATE POLICY \"Public insert inventory_logs\" ON public.inventory_logs FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"payroll_payments\" already exists\n",
+      "head": "-- ==== 20260215072654 ==== CREATE TABLE public.payroll_payments ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id UUID "
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read payroll_payments\" for table \"payroll_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public read payroll_payments\" ON public.payroll_payments FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert payroll_payments\" for table \"payroll_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public insert payroll_payments\" ON public.payroll_payments FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update payroll_payments\" for table \"payroll_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public update payroll_payments\" ON public.payroll_payments FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete payroll_payments\" for table \"payroll_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public delete payroll_payments\" ON public.payroll_payments FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"expenses\" already exists\n",
+      "head": "-- ==== 20260216102132 ==== CREATE TABLE public.expenses ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, status text NOT NULL DEFA"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read expenses\" for table \"expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public read expenses\" ON public.expenses FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert expenses\" for table \"expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public insert expenses\" ON public.expenses FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update expenses\" for table \"expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public update expenses\" ON public.expenses FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete expenses\" for table \"expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public delete expenses\" ON public.expenses FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"expense_history\" already exists\n",
+      "head": "CREATE TABLE public.expense_history ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, expense_id uuid NOT NULL REFERENCES public.exp"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read expense_history\" for table \"expense_history\" already exists\n",
+      "head": "CREATE POLICY \"Public read expense_history\" ON public.expense_history FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert expense_history\" for table \"expense_history\" already exists\n",
+      "head": "CREATE POLICY \"Public insert expense_history\" ON public.expense_history FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read receipts\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public read receipts\" ON storage.objects FOR SELECT USING (bucket_id = 'receipts')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public upload receipts\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public upload receipts\" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'receipts')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update receipts\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public update receipts\" ON storage.objects FOR UPDATE USING (bucket_id = 'receipts') WITH CHECK (bucket_id = 'receipts')"
+    },
+    {
+      "file": "20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete receipts\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public delete receipts\" ON storage.objects FOR DELETE USING (bucket_id = 'receipts')"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_units\" already exists\n",
+      "head": "-- resort_ops_units CREATE TABLE public.resort_ops_units ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name text NOT NULL, type "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_units\" for table \"resort_ops_units\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_units\" ON public.resort_ops_units FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_units\" for table \"resort_ops_units\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_units\" ON public.resort_ops_units FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_units\" for table \"resort_ops_units\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_units\" ON public.resort_ops_units FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_units\" for table \"resort_ops_units\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_units\" ON public.resort_ops_units FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_guests\" already exists\n",
+      "head": "CREATE TABLE public.resort_ops_guests ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, full_name text NOT NULL, email text, phone t"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_guests\" for table \"resort_ops_guests\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_guests\" ON public.resort_ops_guests FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_guests\" for table \"resort_ops_guests\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_guests\" ON public.resort_ops_guests FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_guests\" for table \"resort_ops_guests\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_guests\" ON public.resort_ops_guests FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_guests\" for table \"resort_ops_guests\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_guests\" ON public.resort_ops_guests FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_bookings\" already exists\n",
+      "head": "CREATE TABLE public.resort_ops_bookings ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, guest_id uuid REFERENCES public.resort_ops"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_bookings\" for table \"resort_ops_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_bookings\" ON public.resort_ops_bookings FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_bookings\" for table \"resort_ops_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_bookings\" ON public.resort_ops_bookings FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_bookings\" for table \"resort_ops_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_bookings\" ON public.resort_ops_bookings FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_bookings\" for table \"resort_ops_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_bookings\" ON public.resort_ops_bookings FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_expenses\" already exists\n",
+      "head": "CREATE TABLE public.resort_ops_expenses ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name text NOT NULL, category text NOT NULL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_expenses\" for table \"resort_ops_expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_expenses\" ON public.resort_ops_expenses FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_expenses\" for table \"resort_ops_expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_expenses\" ON public.resort_ops_expenses FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_expenses\" for table \"resort_ops_expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_expenses\" ON public.resort_ops_expenses FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_expenses\" for table \"resort_ops_expenses\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_expenses\" ON public.resort_ops_expenses FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_tasks\" already exists\n",
+      "head": "CREATE TABLE public.resort_ops_tasks ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, title text NOT NULL, description text DEFAULT"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_tasks\" for table \"resort_ops_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_tasks\" ON public.resort_ops_tasks FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_tasks\" for table \"resort_ops_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_tasks\" ON public.resort_ops_tasks FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_tasks\" for table \"resort_ops_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_tasks\" ON public.resort_ops_tasks FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_tasks\" for table \"resort_ops_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_tasks\" ON public.resort_ops_tasks FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_assets\" already exists\n",
+      "head": "CREATE TABLE public.resort_ops_assets ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name text NOT NULL, balance numeric NOT NULL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_assets\" for table \"resort_ops_assets\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_assets\" ON public.resort_ops_assets FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_assets\" for table \"resort_ops_assets\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_assets\" ON public.resort_ops_assets FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_assets\" for table \"resort_ops_assets\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_assets\" ON public.resort_ops_assets FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_assets\" for table \"resort_ops_assets\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_assets\" ON public.resort_ops_assets FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"resort_ops_incoming_payments\" already exists\n",
+      "head": "CREATE TABLE public.resort_ops_incoming_payments ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, source text NOT NULL, amount nume"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read resort_ops_incoming_payments\" for table \"resort_ops_incoming_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public read resort_ops_incoming_payments\" ON public.resort_ops_incoming_payments FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert resort_ops_incoming_payments\" for table \"resort_ops_incoming_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public insert resort_ops_incoming_payments\" ON public.resort_ops_incoming_payments FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update resort_ops_incoming_payments\" for table \"resort_ops_incoming_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public update resort_ops_incoming_payments\" ON public.resort_ops_incoming_payments FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete resort_ops_incoming_payments\" for table \"resort_ops_incoming_payments\" already exists\n",
+      "head": "CREATE POLICY \"Public delete resort_ops_incoming_payments\" ON public.resort_ops_incoming_payments FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"set_updated_at\" for relation \"resort_ops_expenses\" already exists\n",
+      "head": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.resort_ops_expenses FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column()"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"invoice_settings\" already exists\n",
+      "head": "CREATE TABLE public.invoice_settings ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, thank_you_message text NOT NULL DEFAULT 'Than"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read invoice_settings\" for table \"invoice_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public read invoice_settings\" ON public.invoice_settings FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert invoice_settings\" for table \"invoice_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public insert invoice_settings\" ON public.invoice_settings FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update invoice_settings\" for table \"invoice_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public update invoice_settings\" ON public.invoice_settings FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_invoice_settings_updated_at\" for relation \"invoice_settings\" already exists\n",
+      "head": "CREATE TRIGGER update_invoice_settings_updated_at BEFORE UPDATE ON public.invoice_settings FOR EACH ROW EXECUTE FUNCTION public.update_updat"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"rate_type\" of relation \"employees\" already exists\n",
+      "head": "ALTER TABLE public.employees ADD COLUMN rate_type text NOT NULL DEFAULT 'hourly', ADD COLUMN daily_rate numeric NOT NULL DEFAULT 0, ADD COLU"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"bonus_amount\" of relation \"payroll_payments\" already exists\n",
+      "head": "ALTER TABLE public.payroll_payments ADD COLUMN bonus_amount numeric NOT NULL DEFAULT 0"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"employee_bonuses\" already exists\n",
+      "head": "CREATE TABLE public.employee_bonuses ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id uuid NOT NULL REFERENCES public.e"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read employee_bonuses\" for table \"employee_bonuses\" already exists\n",
+      "head": "CREATE POLICY \"Public read employee_bonuses\" ON public.employee_bonuses FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert employee_bonuses\" for table \"employee_bonuses\" already exists\n",
+      "head": "CREATE POLICY \"Public insert employee_bonuses\" ON public.employee_bonuses FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update employee_bonuses\" for table \"employee_bonuses\" already exists\n",
+      "head": "CREATE POLICY \"Public update employee_bonuses\" ON public.employee_bonuses FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete employee_bonuses\" for table \"employee_bonuses\" already exists\n",
+      "head": "CREATE POLICY \"Public delete employee_bonuses\" ON public.employee_bonuses FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"payroll_settings\" already exists\n",
+      "head": "CREATE TABLE public.payroll_settings ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, payday_type text NOT NULL DEFAULT 'weekly', p"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read payroll_settings\" for table \"payroll_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public read payroll_settings\" ON public.payroll_settings FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert payroll_settings\" for table \"payroll_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public insert payroll_settings\" ON public.payroll_settings FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update payroll_settings\" for table \"payroll_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public update payroll_settings\" ON public.payroll_settings FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_payroll_settings_updated_at\" for relation \"payroll_settings\" already exists\n",
+      "head": "CREATE TRIGGER update_payroll_settings_updated_at BEFORE UPDATE ON public.payroll_settings FOR EACH ROW EXECUTE FUNCTION public.update_updat"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"employee_tasks\" already exists\n",
+      "head": "CREATE TABLE public.employee_tasks ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id uuid NOT NULL REFERENCES public.emp"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read employee_tasks\" for table \"employee_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public read employee_tasks\" ON public.employee_tasks FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert employee_tasks\" for table \"employee_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public insert employee_tasks\" ON public.employee_tasks FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update employee_tasks\" for table \"employee_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public update employee_tasks\" ON public.employee_tasks FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete employee_tasks\" for table \"employee_tasks\" already exists\n",
+      "head": "CREATE POLICY \"Public delete employee_tasks\" ON public.employee_tasks FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_employee_tasks_updated_at\" for relation \"employee_tasks\" already exists\n",
+      "head": "CREATE TRIGGER update_employee_tasks_updated_at BEFORE UPDATE ON public.employee_tasks FOR EACH ROW EXECUTE FUNCTION public.update_updated_a"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"scheduled_for\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN scheduled_for timestamptz DEFAULT NULL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"employee_permissions\" already exists\n",
+      "head": "CREATE TABLE public.employee_permissions ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id uuid NOT NULL REFERENCES publ"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read employee_permissions\" for table \"employee_permissions\" already exists\n",
+      "head": "CREATE POLICY \"Public read employee_permissions\" ON public.employee_permissions FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert employee_permissions\" for table \"employee_permissions\" already exists\n",
+      "head": "CREATE POLICY \"Public insert employee_permissions\" ON public.employee_permissions FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update employee_permissions\" for table \"employee_permissions\" already exists\n",
+      "head": "CREATE POLICY \"Public update employee_permissions\" ON public.employee_permissions FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete employee_permissions\" for table \"employee_permissions\" already exists\n",
+      "head": "CREATE POLICY \"Public delete employee_permissions\" ON public.employee_permissions FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"guest_documents\" already exists\n",
+      "head": "CREATE TABLE public.guest_documents ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, guest_id uuid REFERENCES public.resort_ops_gue"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read guest_documents\" for table \"guest_documents\" already exists\n",
+      "head": "CREATE POLICY \"Public read guest_documents\" ON public.guest_documents FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest_documents\" for table \"guest_documents\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest_documents\" ON public.guest_documents FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update guest_documents\" for table \"guest_documents\" already exists\n",
+      "head": "CREATE POLICY \"Public update guest_documents\" ON public.guest_documents FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest_documents\" for table \"guest_documents\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest_documents\" ON public.guest_documents FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"guest_notes\" already exists\n",
+      "head": "CREATE TABLE public.guest_notes ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, booking_id uuid REFERENCES public.resort_ops_booki"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read guest_notes\" for table \"guest_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public read guest_notes\" ON public.guest_notes FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest_notes\" for table \"guest_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest_notes\" ON public.guest_notes FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update guest_notes\" for table \"guest_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public update guest_notes\" ON public.guest_notes FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest_notes\" for table \"guest_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest_notes\" ON public.guest_notes FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"guest_tours\" already exists\n",
+      "head": "CREATE TABLE public.guest_tours ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, booking_id uuid REFERENCES public.resort_ops_booki"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read guest_tours\" for table \"guest_tours\" already exists\n",
+      "head": "CREATE POLICY \"Public read guest_tours\" ON public.guest_tours FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest_tours\" for table \"guest_tours\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest_tours\" ON public.guest_tours FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update guest_tours\" for table \"guest_tours\" already exists\n",
+      "head": "CREATE POLICY \"Public update guest_tours\" ON public.guest_tours FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest_tours\" for table \"guest_tours\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest_tours\" ON public.guest_tours FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest-documents\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest-documents\" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'guest-documents')"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest-documents\" for table \"objects\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest-documents\" ON storage.objects FOR DELETE USING (bucket_id = 'guest-documents')"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"preferred_contact_method\" of relation \"employees\" already exists\n",
+      "head": "ALTER TABLE public.employees ADD COLUMN preferred_contact_method text NOT NULL DEFAULT 'messenger'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"app_options\" already exists\n",
+      "head": "CREATE TABLE public.app_options ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, category text NOT NULL, label text NOT NULL, sort_"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read app_options\" for table \"app_options\" already exists\n",
+      "head": "CREATE POLICY \"Public read app_options\" ON public.app_options FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert app_options\" for table \"app_options\" already exists\n",
+      "head": "CREATE POLICY \"Public insert app_options\" ON public.app_options FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update app_options\" for table \"app_options\" already exists\n",
+      "head": "CREATE POLICY \"Public update app_options\" ON public.app_options FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete app_options\" for table \"app_options\" already exists\n",
+      "head": "CREATE POLICY \"Public delete app_options\" ON public.app_options FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"guest_vibe_records\" already exists\n",
+      "head": "CREATE TABLE public.guest_vibe_records ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, unit_name text NOT NULL DEFAULT '', checkin"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read guest_vibe_records\" for table \"guest_vibe_records\" already exists\n",
+      "head": "CREATE POLICY \"Public read guest_vibe_records\" ON public.guest_vibe_records FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest_vibe_records\" for table \"guest_vibe_records\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest_vibe_records\" ON public.guest_vibe_records FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update guest_vibe_records\" for table \"guest_vibe_records\" already exists\n",
+      "head": "CREATE POLICY \"Public update guest_vibe_records\" ON public.guest_vibe_records FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest_vibe_records\" for table \"guest_vibe_records\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest_vibe_records\" ON public.guest_vibe_records FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"vibe_updates\" already exists\n",
+      "head": "CREATE TABLE public.vibe_updates ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, vibe_record_id uuid NOT NULL REFERENCES public.gu"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read vibe_updates\" for table \"vibe_updates\" already exists\n",
+      "head": "CREATE POLICY \"Public read vibe_updates\" ON public.vibe_updates FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert vibe_updates\" for table \"vibe_updates\" already exists\n",
+      "head": "CREATE POLICY \"Public insert vibe_updates\" ON public.vibe_updates FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update vibe_updates\" for table \"vibe_updates\" already exists\n",
+      "head": "CREATE POLICY \"Public update vibe_updates\" ON public.vibe_updates FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete vibe_updates\" for table \"vibe_updates\" already exists\n",
+      "head": "CREATE POLICY \"Public delete vibe_updates\" ON public.vibe_updates FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"interventions\" already exists\n",
+      "head": "CREATE TABLE public.interventions ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, vibe_record_id uuid NOT NULL REFERENCES public.g"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read interventions\" for table \"interventions\" already exists\n",
+      "head": "CREATE POLICY \"Public read interventions\" ON public.interventions FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert interventions\" for table \"interventions\" already exists\n",
+      "head": "CREATE POLICY \"Public insert interventions\" ON public.interventions FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update interventions\" for table \"interventions\" already exists\n",
+      "head": "CREATE POLICY \"Public update interventions\" ON public.interventions FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete interventions\" for table \"interventions\" already exists\n",
+      "head": "CREATE POLICY \"Public delete interventions\" ON public.interventions FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"whatsapp_number\" of relation \"employees\" already exists\n",
+      "head": "ALTER TABLE public.employees ADD COLUMN whatsapp_number TEXT NOT NULL DEFAULT ''"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"audit_log\" already exists\n",
+      "head": "CREATE TABLE public.audit_log ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id uuid, employee_name text NOT NULL DEFAUL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read audit_log\" for table \"audit_log\" already exists\n",
+      "head": "CREATE POLICY \"Public read audit_log\" ON public.audit_log FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert audit_log\" for table \"audit_log\" already exists\n",
+      "head": "CREATE POLICY \"Public insert audit_log\" ON public.audit_log FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"time_entries\" already exists\n",
+      "head": "CREATE TABLE public.time_entries ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id uuid NOT NULL REFERENCES public.emplo"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"weekly_schedules\" already exists\n",
+      "head": "CREATE TABLE public.weekly_schedules ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, employee_id uuid NOT NULL REFERENCES public.e"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_time_entries_updated_at\" for relation \"time_entries\" already exists\n",
+      "head": "CREATE TRIGGER update_time_entries_updated_at BEFORE UPDATE ON public.time_entries FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_co"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_weekly_schedules_updated_at\" for relation \"weekly_schedules\" already exists\n",
+      "head": "CREATE TRIGGER update_weekly_schedules_updated_at BEFORE UPDATE ON public.weekly_schedules FOR EACH ROW EXECUTE FUNCTION public.update_updat"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"room_types\" already exists\n",
+      "head": "CREATE TABLE public.room_types ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, name text NOT NULL, created_at timestamptz NOT NULL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read room_types\" for table \"room_types\" already exists\n",
+      "head": "CREATE POLICY \"Public read room_types\" ON public.room_types FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert room_types\" for table \"room_types\" already exists\n",
+      "head": "CREATE POLICY \"Public insert room_types\" ON public.room_types FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update room_types\" for table \"room_types\" already exists\n",
+      "head": "CREATE POLICY \"Public update room_types\" ON public.room_types FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete room_types\" for table \"room_types\" already exists\n",
+      "head": "CREATE POLICY \"Public delete room_types\" ON public.room_types FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"housekeeping_checklists\" already exists\n",
+      "head": "CREATE TABLE public.housekeeping_checklists ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, room_type_id uuid NOT NULL REFERENCES "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read housekeeping_checklists\" for table \"housekeeping_checklists\" already exists\n",
+      "head": "CREATE POLICY \"Public read housekeeping_checklists\" ON public.housekeeping_checklists FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert housekeeping_checklists\" for table \"housekeeping_checklists\" already exists\n",
+      "head": "CREATE POLICY \"Public insert housekeeping_checklists\" ON public.housekeeping_checklists FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update housekeeping_checklists\" for table \"housekeeping_checklists\" already exists\n",
+      "head": "CREATE POLICY \"Public update housekeeping_checklists\" ON public.housekeeping_checklists FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete housekeeping_checklists\" for table \"housekeeping_checklists\" already exists\n",
+      "head": "CREATE POLICY \"Public delete housekeeping_checklists\" ON public.housekeeping_checklists FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"cleaning_packages\" already exists\n",
+      "head": "CREATE TABLE public.cleaning_packages ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, room_type_id uuid NOT NULL REFERENCES public"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read cleaning_packages\" for table \"cleaning_packages\" already exists\n",
+      "head": "CREATE POLICY \"Public read cleaning_packages\" ON public.cleaning_packages FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert cleaning_packages\" for table \"cleaning_packages\" already exists\n",
+      "head": "CREATE POLICY \"Public insert cleaning_packages\" ON public.cleaning_packages FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update cleaning_packages\" for table \"cleaning_packages\" already exists\n",
+      "head": "CREATE POLICY \"Public update cleaning_packages\" ON public.cleaning_packages FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete cleaning_packages\" for table \"cleaning_packages\" already exists\n",
+      "head": "CREATE POLICY \"Public delete cleaning_packages\" ON public.cleaning_packages FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"cleaning_package_items\" already exists\n",
+      "head": "CREATE TABLE public.cleaning_package_items ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, package_id uuid NOT NULL REFERENCES pub"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read cleaning_package_items\" for table \"cleaning_package_items\" already exists\n",
+      "head": "CREATE POLICY \"Public read cleaning_package_items\" ON public.cleaning_package_items FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert cleaning_package_items\" for table \"cleaning_package_items\" already exists\n",
+      "head": "CREATE POLICY \"Public insert cleaning_package_items\" ON public.cleaning_package_items FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update cleaning_package_items\" for table \"cleaning_package_items\" already exists\n",
+      "head": "CREATE POLICY \"Public update cleaning_package_items\" ON public.cleaning_package_items FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete cleaning_package_items\" for table \"cleaning_package_items\" already exists\n",
+      "head": "CREATE POLICY \"Public delete cleaning_package_items\" ON public.cleaning_package_items FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"housekeeping_orders\" already exists\n",
+      "head": "CREATE TABLE public.housekeeping_orders ( id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, unit_name text NOT NULL DEFAULT '', room_t"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read housekeeping_orders\" for table \"housekeeping_orders\" already exists\n",
+      "head": "CREATE POLICY \"Public read housekeeping_orders\" ON public.housekeeping_orders FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert housekeeping_orders\" for table \"housekeeping_orders\" already exists\n",
+      "head": "CREATE POLICY \"Public insert housekeeping_orders\" ON public.housekeeping_orders FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update housekeeping_orders\" for table \"housekeeping_orders\" already exists\n",
+      "head": "CREATE POLICY \"Public update housekeeping_orders\" ON public.housekeeping_orders FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete housekeeping_orders\" for table \"housekeeping_orders\" already exists\n",
+      "head": "CREATE POLICY \"Public delete housekeeping_orders\" ON public.housekeeping_orders FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"room_type_id\" of relation \"units\" already exists\n",
+      "head": "ALTER TABLE public.units ADD COLUMN room_type_id uuid REFERENCES public.room_types(id)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"status\" of relation \"units\" already exists\n",
+      "head": "ALTER TABLE public.units ADD COLUMN status text NOT NULL DEFAULT 'ready'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"department\" of relation \"menu_items\" already exists\n",
+      "head": "ALTER TABLE public.menu_items ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"department\" of relation \"menu_categories\" already exists\n",
+      "head": "ALTER TABLE public.menu_categories ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"devices\" already exists\n",
+      "head": "CREATE TABLE public.devices ( id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY, device_name TEXT NOT NULL, device_id TEXT UNIQUE NOT N"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read devices\" for table \"devices\" already exists\n",
+      "head": "CREATE POLICY \"Public read devices\" ON public.devices FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert devices\" for table \"devices\" already exists\n",
+      "head": "CREATE POLICY \"Public insert devices\" ON public.devices FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update devices\" for table \"devices\" already exists\n",
+      "head": "CREATE POLICY \"Public update devices\" ON public.devices FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete devices\" for table \"devices\" already exists\n",
+      "head": "CREATE POLICY \"Public delete devices\" ON public.devices FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"kitchen_status\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN kitchen_status TEXT NOT NULL DEFAULT 'pending', ADD COLUMN bar_status TEXT NOT NULL DEFAULT 'pending'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"billing_config\" already exists\n",
+      "head": "CREATE TABLE public.billing_config ( id UUID PRIMARY KEY DEFAULT gen_random_uuid(), enable_tax BOOLEAN NOT NULL DEFAULT true, tax_name TEXT "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read billing_config\" for table \"billing_config\" already exists\n",
+      "head": "CREATE POLICY \"Public read billing_config\" ON public.billing_config FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert billing_config\" for table \"billing_config\" already exists\n",
+      "head": "CREATE POLICY \"Public insert billing_config\" ON public.billing_config FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update billing_config\" for table \"billing_config\" already exists\n",
+      "head": "CREATE POLICY \"Public update billing_config\" ON public.billing_config FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: trigger \"update_billing_config_updated_at\" for relation \"billing_config\" already exists\n",
+      "head": "CREATE TRIGGER update_billing_config_updated_at BEFORE UPDATE ON public.billing_config FOR EACH ROW EXECUTE FUNCTION public.update_updated_a"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"payment_methods\" already exists\n",
+      "head": "CREATE TABLE public.payment_methods ( id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, is_active BOOLEAN NOT NULL DEFAULT "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read payment_methods\" for table \"payment_methods\" already exists\n",
+      "head": "CREATE POLICY \"Public read payment_methods\" ON public.payment_methods FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert payment_methods\" for table \"payment_methods\" already exists\n",
+      "head": "CREATE POLICY \"Public insert payment_methods\" ON public.payment_methods FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update payment_methods\" for table \"payment_methods\" already exists\n",
+      "head": "CREATE POLICY \"Public update payment_methods\" ON public.payment_methods FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete payment_methods\" for table \"payment_methods\" already exists\n",
+      "head": "CREATE POLICY \"Public delete payment_methods\" ON public.payment_methods FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"room_transactions\" already exists\n",
+      "head": "CREATE TABLE public.room_transactions ( id UUID PRIMARY KEY DEFAULT gen_random_uuid(), unit_id UUID REFERENCES public.units(id), unit_name T"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read room_transactions\" for table \"room_transactions\" already exists\n",
+      "head": "CREATE POLICY \"Public read room_transactions\" ON public.room_transactions FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert room_transactions\" for table \"room_transactions\" already exists\n",
+      "head": "CREATE POLICY \"Public insert room_transactions\" ON public.room_transactions FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update room_transactions\" for table \"room_transactions\" already exists\n",
+      "head": "CREATE POLICY \"Public update room_transactions\" ON public.room_transactions FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete room_transactions\" for table \"room_transactions\" already exists\n",
+      "head": "CREATE POLICY \"Public delete room_transactions\" ON public.room_transactions FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"guest_name\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN guest_name TEXT NOT NULL DEFAULT ''"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"room_id\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN room_id UUID REFERENCES public.units(id)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"tax_details\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN tax_details JSONB NOT NULL DEFAULT '{}'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"staff_name\" of relation \"orders\" already exists\n",
+      "head": "ALTER TABLE public.orders ADD COLUMN staff_name TEXT NOT NULL DEFAULT ''"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"room_password\" of relation \"resort_ops_bookings\" already exists\n",
+      "head": "ALTER TABLE public.resort_ops_bookings ADD COLUMN room_password TEXT, ADD COLUMN password_expires_at TIMESTAMPTZ"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"idx_bookings_room_password\" already exists\n",
+      "head": "CREATE INDEX idx_bookings_room_password ON public.resort_ops_bookings(room_password) WHERE room_password IS NOT NULL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"department\" of relation \"ingredients\" already exists\n",
+      "head": "ALTER TABLE public.ingredients ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"department\" of relation \"inventory_logs\" already exists\n",
+      "head": "ALTER TABLE public.inventory_logs ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen'"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"accepted_by\" of relation \"housekeeping_orders\" already exists\n",
+      "head": "ALTER TABLE public.housekeeping_orders ADD COLUMN accepted_by UUID REFERENCES public.employees(id), ADD COLUMN accepted_by_name TEXT NOT NUL"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"request_categories\" already exists\n",
+      "head": "CREATE TABLE public.request_categories ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, icon text NOT NULL DEFAULT '📋',"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read request_categories\" for table \"request_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public read request_categories\" ON public.request_categories FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert request_categories\" for table \"request_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public insert request_categories\" ON public.request_categories FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update request_categories\" for table \"request_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public update request_categories\" ON public.request_categories FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete request_categories\" for table \"request_categories\" already exists\n",
+      "head": "CREATE POLICY \"Public delete request_categories\" ON public.request_categories FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"guest_requests\" already exists\n",
+      "head": "CREATE TABLE public.guest_requests ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), booking_id uuid REFERENCES public.resort_ops_bookings(id"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read guest_requests\" for table \"guest_requests\" already exists\n",
+      "head": "CREATE POLICY \"Public read guest_requests\" ON public.guest_requests FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest_requests\" for table \"guest_requests\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest_requests\" ON public.guest_requests FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update guest_requests\" for table \"guest_requests\" already exists\n",
+      "head": "CREATE POLICY \"Public update guest_requests\" ON public.guest_requests FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest_requests\" for table \"guest_requests\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest_requests\" ON public.guest_requests FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"review_settings\" already exists\n",
+      "head": "CREATE TABLE public.review_settings ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), category_name text NOT NULL, active boolean NOT NULL DE"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read review_settings\" for table \"review_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public read review_settings\" ON public.review_settings FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert review_settings\" for table \"review_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public insert review_settings\" ON public.review_settings FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update review_settings\" for table \"review_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public update review_settings\" ON public.review_settings FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete review_settings\" for table \"review_settings\" already exists\n",
+      "head": "CREATE POLICY \"Public delete review_settings\" ON public.review_settings FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"guest_reviews\" already exists\n",
+      "head": "CREATE TABLE public.guest_reviews ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), booking_id uuid REFERENCES public.resort_ops_bookings(id)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read guest_reviews\" for table \"guest_reviews\" already exists\n",
+      "head": "CREATE POLICY \"Public read guest_reviews\" ON public.guest_reviews FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert guest_reviews\" for table \"guest_reviews\" already exists\n",
+      "head": "CREATE POLICY \"Public insert guest_reviews\" ON public.guest_reviews FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update guest_reviews\" for table \"guest_reviews\" already exists\n",
+      "head": "CREATE POLICY \"Public update guest_reviews\" ON public.guest_reviews FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete guest_reviews\" for table \"guest_reviews\" already exists\n",
+      "head": "CREATE POLICY \"Public delete guest_reviews\" ON public.guest_reviews FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"tours_config\" already exists\n",
+      "head": "CREATE TABLE public.tours_config ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, description text NOT NULL DEFAULT '', "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read tours_config\" for table \"tours_config\" already exists\n",
+      "head": "CREATE POLICY \"Public read tours_config\" ON public.tours_config FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert tours_config\" for table \"tours_config\" already exists\n",
+      "head": "CREATE POLICY \"Public insert tours_config\" ON public.tours_config FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update tours_config\" for table \"tours_config\" already exists\n",
+      "head": "CREATE POLICY \"Public update tours_config\" ON public.tours_config FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete tours_config\" for table \"tours_config\" already exists\n",
+      "head": "CREATE POLICY \"Public delete tours_config\" ON public.tours_config FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"tour_bookings\" already exists\n",
+      "head": "CREATE TABLE public.tour_bookings ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), booking_id uuid REFERENCES public.resort_ops_bookings(id)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read tour_bookings\" for table \"tour_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public read tour_bookings\" ON public.tour_bookings FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert tour_bookings\" for table \"tour_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public insert tour_bookings\" ON public.tour_bookings FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update tour_bookings\" for table \"tour_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public update tour_bookings\" ON public.tour_bookings FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete tour_bookings\" for table \"tour_bookings\" already exists\n",
+      "head": "CREATE POLICY \"Public delete tour_bookings\" ON public.tour_bookings FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"transport_rates\" already exists\n",
+      "head": "CREATE TABLE public.transport_rates ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), type text NOT NULL, price numeric NOT NULL DEFAULT 0, d"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read transport_rates\" for table \"transport_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public read transport_rates\" ON public.transport_rates FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert transport_rates\" for table \"transport_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public insert transport_rates\" ON public.transport_rates FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update transport_rates\" for table \"transport_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public update transport_rates\" ON public.transport_rates FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete transport_rates\" for table \"transport_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public delete transport_rates\" ON public.transport_rates FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"rental_rates\" already exists\n",
+      "head": "CREATE TABLE public.rental_rates ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_type text NOT NULL DEFAULT 'Scooter', rate_name text "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read rental_rates\" for table \"rental_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public read rental_rates\" ON public.rental_rates FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert rental_rates\" for table \"rental_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public insert rental_rates\" ON public.rental_rates FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update rental_rates\" for table \"rental_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public update rental_rates\" ON public.rental_rates FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete rental_rates\" for table \"rental_rates\" already exists\n",
+      "head": "CREATE POLICY \"Public delete rental_rates\" ON public.rental_rates FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"staff_roles\" already exists\n",
+      "head": "CREATE TABLE public.staff_roles ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, permissions text[] NOT NULL DEFAULT '{}"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read staff_roles\" for table \"staff_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public read staff_roles\" ON public.staff_roles FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert staff_roles\" for table \"staff_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public insert staff_roles\" ON public.staff_roles FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update staff_roles\" for table \"staff_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public update staff_roles\" ON public.staff_roles FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete staff_roles\" for table \"staff_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public delete staff_roles\" ON public.staff_roles FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42701: column \"base_rate\" of relation \"room_types\" already exists\n",
+      "head": "ALTER TABLE public.room_types ADD COLUMN base_rate numeric NOT NULL DEFAULT 0"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"task_comments\" already exists\n",
+      "head": "CREATE TABLE public.task_comments ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid NOT NULL, author_name text NOT NULL DEFAULT "
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read task_comments\" for table \"task_comments\" already exists\n",
+      "head": "CREATE POLICY \"Public read task_comments\" ON public.task_comments FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert task_comments\" for table \"task_comments\" already exists\n",
+      "head": "CREATE POLICY \"Public insert task_comments\" ON public.task_comments FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete task_comments\" for table \"task_comments\" already exists\n",
+      "head": "CREATE POLICY \"Public delete task_comments\" ON public.task_comments FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update task_comments\" for table \"task_comments\" already exists\n",
+      "head": "CREATE POLICY \"Public update task_comments\" ON public.task_comments FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"bill_disputes\" already exists\n",
+      "head": "CREATE TABLE public.bill_disputes ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), booking_id uuid NOT NULL, room_id uuid, unit_name text NO"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read bill_disputes\" for table \"bill_disputes\" already exists\n",
+      "head": "CREATE POLICY \"Public read bill_disputes\" ON public.bill_disputes FOR SELECT TO public USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert bill_disputes\" for table \"bill_disputes\" already exists\n",
+      "head": "CREATE POLICY \"Public insert bill_disputes\" ON public.bill_disputes FOR INSERT TO public WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update bill_disputes\" for table \"bill_disputes\" already exists\n",
+      "head": "CREATE POLICY \"Public update bill_disputes\" ON public.bill_disputes FOR UPDATE TO public USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read webhook_events\" for table \"webhook_events\" already exists\n",
+      "head": "CREATE POLICY \"Public read webhook_events\" ON public.webhook_events FOR SELECT TO public USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert webhook_events\" for table \"webhook_events\" already exists\n",
+      "head": "CREATE POLICY \"Public insert webhook_events\" ON public.webhook_events FOR INSERT TO public WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update webhook_events\" for table \"webhook_events\" already exists\n",
+      "head": "CREATE POLICY \"Public update webhook_events\" ON public.webhook_events FOR UPDATE TO public USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete webhook_events\" for table \"webhook_events\" already exists\n",
+      "head": "CREATE POLICY \"Public delete webhook_events\" ON public.webhook_events FOR DELETE TO public USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"employee_roles\" already exists\n",
+      "head": "CREATE TABLE public.employee_roles ( id UUID PRIMARY KEY DEFAULT gen_random_uuid(), employee_id UUID NOT NULL REFERENCES public.employees(id"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read employee_roles\" for table \"employee_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public read employee_roles\" ON public.employee_roles FOR SELECT USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert employee_roles\" for table \"employee_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public insert employee_roles\" ON public.employee_roles FOR INSERT WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update employee_roles\" for table \"employee_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public update employee_roles\" ON public.employee_roles FOR UPDATE USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete employee_roles\" for table \"employee_roles\" already exists\n",
+      "head": "CREATE POLICY \"Public delete employee_roles\" ON public.employee_roles FOR DELETE USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42P07: relation \"it_notes\" already exists\n",
+      "head": "CREATE TABLE public.it_notes ( id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL DEFAULT '', urls jsonb NOT NULL DEFAULT '[]"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public read it_notes\" for table \"it_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public read it_notes\" ON public.it_notes FOR SELECT TO public USING (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public insert it_notes\" for table \"it_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public insert it_notes\" ON public.it_notes FOR INSERT TO public WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public update it_notes\" for table \"it_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public update it_notes\" ON public.it_notes FOR UPDATE TO public USING (true) WITH CHECK (true)"
+    },
+    {
+      "file": "20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql",
+      "error": "Failed to run sql query: ERROR:  42710: policy \"Public delete it_notes\" for table \"it_notes\" already exists\n",
+      "head": "CREATE POLICY \"Public delete it_notes\" ON public.it_notes FOR DELETE TO public USING (true)"
+    }
+  ],
+  "failedFiles": []
+}
