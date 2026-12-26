@@ -7,6 +7,9 @@ export default defineConfig({
   server: {
     host: "::",
     port: 8080,
+    // Dev-only: allow the sandbox/live-preview host (random *.e2b.app
+    // subdomain) instead of maintaining a hostname allowlist.
+    allowedHosts: true,
     hmr: {
       overlay: false,
     },
