@@ -12,7 +12,7 @@
 // the remaining gap and the signed-session plan that closes it.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { callModel, callModelWithTools, resolveModelConfig, type ModelConfig } from "../_shared/modelGateway.ts";
+import { callModel, callModelWithTools, demoModeEnabled, resolveModelConfig, type ModelConfig } from "../_shared/modelGateway.ts";
 import {
   detectIntent,
   executeTool,
@@ -326,8 +326,8 @@ Deno.serve(async (req) => {
       : undefined;
 
     const config = await resolveModelConfig(supabase, "guest", { maxTokens: 700 });
-    if (config.provider === "openrouter" && !config.apiKey) {
-      return jsonRes({ error: "OpenRouter API key not configured in Admin → Agent Settings." }, 400);
+    if (config.provider !== "ollama" && !config.apiKey && !demoModeEnabled()) {
+      return jsonRes({ error: "AI provider key not configured (Admin → Agent Settings, or the provider secret for NVIDIA NIM)." }, 400);
     }
 
     const basePrompt = buildSystemPrompt(memory, guest, property);

@@ -7,12 +7,14 @@ const ADMIN_TOKEN_KEY = "kapwa_admin_token";
 
 export interface RuntimeSettings {
   enabled: boolean;
-  mode: "openrouter" | "ollama";
+  mode: "openrouter" | "ollama" | "nvidia";
   openrouterModel: string;
   openrouterConfigured: boolean;
   openrouterKeyMasked: string | null;
   ollamaBaseUrl: string;
   ollamaModel: string;
+  nvidiaModel?: string;
+  nvidiaConfigured?: boolean;
   temperature: number;
   maxTokens: number;
 }
@@ -57,11 +59,12 @@ export function hasAdminToken(): boolean {
 
 export interface RuntimeSettingsInput {
   enabled?: boolean;
-  mode?: "openrouter" | "ollama";
+  mode?: "openrouter" | "ollama" | "nvidia";
   openrouterModel?: string;
   openrouterApiKey?: string;
   ollamaBaseUrl?: string;
   ollamaModel?: string;
+  nvidiaModel?: string;
   temperature?: number;
   maxTokens?: number;
 }

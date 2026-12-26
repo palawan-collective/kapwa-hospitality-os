@@ -22,6 +22,7 @@ const SETTINGS_PATH = process.env.KAPWA_AGENT_SETTINGS_PATH || join(DATA_DIR, 'a
 const DEFAULT_OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 const DEFAULT_OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:3b';
 const DEFAULT_OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini';
+const DEFAULT_NVIDIA_MODEL = process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct';
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 
 const defaultRuntimeSettings = {
@@ -31,6 +32,7 @@ const defaultRuntimeSettings = {
   openrouterKeyEncrypted: '',
   ollamaBaseUrl: DEFAULT_OLLAMA_URL,
   ollamaModel: DEFAULT_OLLAMA_MODEL,
+  nvidiaModel: DEFAULT_NVIDIA_MODEL,
   hermesProvider: 'ollama',
   temperature: 0.2,
   maxTokens: 500,
@@ -80,6 +82,8 @@ function publicSettings(settings) {
     openrouterKeyMasked: masked,
     ollamaBaseUrl: settings.ollamaBaseUrl,
     ollamaModel: settings.ollamaModel,
+    nvidiaModel: settings.nvidiaModel || DEFAULT_NVIDIA_MODEL,
+    nvidiaConfigured: Boolean(process.env.NVIDIA_API_KEY),
     hermesProvider: settings.hermesProvider,
     temperature: settings.temperature,
     maxTokens: settings.maxTokens,
@@ -138,8 +142,8 @@ app.put('/api/runtime/settings', requireAdmin, async (req, res) => {
   try {
     const current = await loadRuntimeSettings();
     const body = req.body || {};
-    const mode = ['openrouter', 'ollama', 'hermes'].includes(body.mode) ? body.mode : current.mode;
-    const hermesProvider = ['openrouter', 'ollama'].includes(body.hermesProvider) ? body.hermesProvider : current.hermesProvider;
+    const mode = ['openrouter', 'ollama', 'hermes', 'nvidia'].includes(body.mode) ? body.mode : current.mode;
+    const hermesProvider = ['openrouter', 'ollama', 'nvidia'].includes(body.hermesProvider) ? body.hermesProvider : current.hermesProvider;
     const next = {
       ...current,
       enabled: body.enabled !== false,
@@ -147,6 +151,8 @@ app.put('/api/runtime/settings', requireAdmin, async (req, res) => {
       openrouterModel: String(body.openrouterModel || current.openrouterModel),
       ollamaBaseUrl: String(body.ollamaBaseUrl || current.ollamaBaseUrl).replace(/\/$/, ''),
       ollamaModel: String(body.ollamaModel || current.ollamaModel),
+      // NVIDIA key stays env-only (NVIDIA_API_KEY); only the model name is saved.
+      nvidiaModel: String(body.nvidiaModel || current.nvidiaModel || DEFAULT_NVIDIA_MODEL),
       hermesProvider,
       temperature: Math.max(0, Math.min(1, Number(body.temperature ?? current.temperature))),
       maxTokens: Math.max(80, Math.min(2000, Number(body.maxTokens ?? current.maxTokens))),
@@ -203,6 +209,9 @@ app.get('/api/hermes/health', requireAdmin, async (_req, res) => {
       const data = await response.json();
       const names = Array.isArray(data.models) ? data.models.map(model => model.name) : [];
       return res.json({ ok: true, mode: settings.mode, provider, model: settings.ollamaModel, installed: names.includes(settings.ollamaModel) });
+    }
+    if (provider === 'nvidia') {
+      return res.json({ ok: Boolean(process.env.NVIDIA_API_KEY), mode: settings.mode, provider, model: settings.nvidiaModel || DEFAULT_NVIDIA_MODEL });
     }
     return res.json({ ok: Boolean(decryptSecret(settings.openrouterKeyEncrypted)), mode: settings.mode, provider, model: settings.openrouterModel });
   } catch (error) {

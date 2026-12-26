@@ -61,9 +61,10 @@ export default function BotSettingsPage() {
 
   // Runtime settings from server
   const [runtimeLoaded, setRuntimeLoaded] = useState(false);
-  const [provider, setProvider] = useState<'ollama' | 'openrouter'>('openrouter');
+  const [provider, setProvider] = useState<'ollama' | 'openrouter' | 'nvidia'>('openrouter');
   const [ollamaUrl, setOllamaUrl] = useState('http://127.0.0.1:11434');
   const [ollamaModel, setOllamaModel] = useState('qwen2.5:3b');
+  const [nvidiaModel, setNvidiaModel] = useState('meta/llama-3.3-70b-instruct');
   const [ollamaModels, setOllamaModels] = useState<string[]>([]);
   const [ollamaDetecting, setOllamaDetecting] = useState(false);
   const [ollamaAvailable, setOllamaAvailable] = useState<boolean | null>(null);
@@ -101,9 +102,10 @@ export default function BotSettingsPage() {
           .limit(1)
           .maybeSingle();
         if (data) {
-          setProvider(data.bot_provider === 'ollama' ? 'ollama' : 'openrouter');
+          setProvider(data.bot_provider === 'ollama' ? 'ollama' : data.bot_provider === 'nvidia' ? 'nvidia' : 'openrouter');
           setOllamaUrl(data.bot_base_url || 'http://127.0.0.1:11434');
-          setOllamaModel(data.bot_model || 'qwen2.5:3b');
+          if (data.bot_provider === 'ollama') setOllamaModel(data.bot_model || 'qwen2.5:3b');
+          if (data.bot_provider === 'nvidia') setNvidiaModel(data.bot_model || 'meta/llama-3.3-70b-instruct');
           setOpenrouterModel(data.openrouter_model || 'openai/gpt-4o-mini');
           if (data.openrouter_api_key) {
             setOpenrouterKeyMasked(`••••••••${data.openrouter_api_key.slice(-4)}`);
@@ -205,7 +207,7 @@ export default function BotSettingsPage() {
         bot_enabled: agentEnabled,
         bot_provider: provider,
         bot_base_url: ollamaUrl.replace(/\/$/, ''),
-        bot_model: provider === 'ollama' ? ollamaModel : openrouterModel,
+        bot_model: provider === 'ollama' ? ollamaModel : provider === 'nvidia' ? nvidiaModel.trim() : openrouterModel,
         bot_temperature: temperature,
         bot_max_tokens: maxTokens,
         openrouter_model: openrouterModel,
@@ -239,6 +241,7 @@ export default function BotSettingsPage() {
           openrouterApiKey: provider === 'openrouter' ? openrouterKey.trim() || undefined : undefined,
           ollamaBaseUrl: ollamaUrl.trim(),
           ollamaModel: ollamaModel.trim(),
+          nvidiaModel: nvidiaModel.trim(),
           temperature,
           maxTokens,
         });
@@ -423,10 +426,11 @@ export default function BotSettingsPage() {
             <Switch checked={agentEnabled} onCheckedChange={setAgentEnabled} />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {([
               { value: 'ollama', label: 'Ollama (Local)', desc: 'Runs on your machine' },
               { value: 'openrouter', label: 'OpenRouter (Cloud)', desc: 'Many models, some free' },
+              { value: 'nvidia', label: 'NVIDIA NIM (Cloud)', desc: 'Free-tier API key' },
             ] as const).map(opt => (
               <button
                 key={opt.value}
@@ -495,6 +499,32 @@ export default function BotSettingsPage() {
             {ollamaModels.length > 0 && (
               <p className="text-xs text-muted-foreground">{ollamaModels.length} model{ollamaModels.length !== 1 ? 's' : ''} detected on your machine.</p>
             )}
+          </section>
+        )}
+
+        {/* ── NVIDIA NIM Config ───────────────────────────────────────────── */}
+        {provider === 'nvidia' && (
+          <section className="border border-border rounded-lg p-4 space-y-4 bg-card">
+            <div>
+              <h2 className="font-display text-lg">NVIDIA NIM (Cloud)</h2>
+              <p className="text-xs text-muted-foreground">
+                Uses the OpenAI-compatible NIM endpoint with a free-tier key from build.nvidia.com.
+                The key is read from the server environment (<code>NVIDIA_API_KEY</code>) — it is
+                never typed into this page or stored where the browser can read it.
+              </p>
+            </div>
+            <label className="text-sm space-y-1">
+              <span>Model</span>
+              <Input
+                value={nvidiaModel}
+                onChange={e => setNvidiaModel(e.target.value)}
+                placeholder="meta/llama-3.3-70b-instruct"
+              />
+              <span className="block text-xs text-muted-foreground">
+                Any chat model on integrate.api.nvidia.com works, e.g. meta/llama-3.3-70b-instruct,
+                deepseek-ai/deepseek-v3.1, microsoft/phi-4-mini-instruct.
+              </span>
+            </label>
           </section>
         )}
 

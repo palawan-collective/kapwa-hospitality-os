@@ -33,7 +33,7 @@ const ROLE_DEFAULTS: Record<AgentRole, { envKey: string; fallbackModel: string }
 };
 
 export interface ModelConfig {
-  provider: "openrouter" | "ollama";
+  provider: "openrouter" | "ollama" | "nvidia";
   apiKey: string | null;
   model: string;
   baseUrl: string;
@@ -88,6 +88,28 @@ export async function resolveModelConfig(
     };
   }
 
+  // NVIDIA NIM (OpenAI-compatible endpoint) when Admin → Agent Settings
+  // selects it. The key is a deployment secret (NVIDIA_API_KEY) — never the
+  // settings row, which the browser can read. Model precedence mirrors the
+  // OpenRouter path below: role secret, then the saved bot_model, then
+  // openrouter_model, then the NIM default.
+  if (row?.bot_provider === "nvidia") {
+    const nvidiaSecretModel = (Deno.env.get(envKey) ?? "").trim();
+    const nvidiaModel = nvidiaSecretModel
+      || String(row?.bot_model || "").trim()
+      || String(row?.openrouter_model || "").trim()
+      || "meta/llama-3.3-70b-instruct";
+    return {
+      provider: "nvidia",
+      apiKey: (Deno.env.get("NVIDIA_API_KEY") ?? "").trim() || null,
+      model: nvidiaModel,
+      baseUrl: "https://integrate.api.nvidia.com/v1",
+      temperature: overrides.temperature ?? num(row?.bot_temperature, 0.2),
+      maxTokens: overrides.maxTokens ?? num(row?.bot_max_tokens, 700),
+      source: nvidiaSecretModel ? "secret" : "settings",
+    };
+  }
+
   const settingsKey = String(row?.openrouter_api_key || "").trim();
   const settingsModel = String(row?.openrouter_model || "").trim();
   const secretModel = (Deno.env.get(envKey) ?? "").trim();
@@ -111,6 +133,46 @@ export async function resolveModelConfig(
     maxTokens: overrides.maxTokens ?? num(row?.bot_max_tokens, 700),
     source,
   };
+}
+
+// ── Demo-mode agent ─────────────────────────────────────────────────────────
+// While the site is an unreleased demo, AGENT_DEMO_MODE=true lets every agent
+// answer instantly from built-in demo knowledge (seeded FAQ facts) with NO
+// provider key at all — no OpenRouter/NVIDIA bill, no Ollama box. It only
+// engages when no key is configured for the resolved provider, and is clearly
+// labelled in its replies. Replace it by adding a free provider key
+// (OpenRouter free model or NVIDIA NIM) and unsetting AGENT_DEMO_MODE.
+
+export function demoModeEnabled(): boolean {
+  return (Deno.env.get("AGENT_DEMO_MODE") ?? "").trim().toLowerCase() === "true";
+}
+
+export function demoAgentReply(messages: Array<{ role: string; content: string }>): string {
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content || "";
+  const t = lastUser.toLowerCase();
+  const has = (...words: string[]) => words.some((w) => t.includes(w));
+  if (has("check-out", "checkout", "late checkout", "departure")) {
+    return "Check-out is at 12:00 noon. Late check-out until 2:00 PM is free when available — just ask reception. (Demo agent reply)";
+  }
+  if (has("breakfast")) {
+    return "Breakfast is served at the restaurant from 6:30 AM to 10:00 AM. You can also order to your room from the Food menu. (Demo agent reply)";
+  }
+  if (has("wifi", "wi-fi", "internet", "password")) {
+    return "Connect to \"KAPWA-Demo-Guest\" — the password is on the card in your room. (Demo agent reply)";
+  }
+  if (has("towel", "pillow", "blanket")) {
+    return "Of course — tap Towels & Amenities in your portal or tell me here as a request, and housekeeping will bring them right over. (Demo agent reply)";
+  }
+  if (has("tour", "boat", "island hopping", "firefly", "transport", "van", "airport", "kayak", "motorcycle", "rent")) {
+    return "You can book tours, transfers, and rentals under Experiences in your portal — island hopping leaves 9:00 AM daily. Tell me dates and pax and I can start the booking. (Demo agent reply)";
+  }
+  if (has("bill", "charge", "balance", "pay", "gcash")) {
+    return "Open My Bill in your portal to see your live charges. GCash and counter payments are verified by reception before check-out. (Demo agent reply)";
+  }
+  if (has("hello", "hi", "kumusta", "good morning", "good afternoon", "good evening")) {
+    return "Hello po! Welcome to KAPWA Demo Resort. I can help with food orders, tours, requests, and your bill — what would you like? (Demo agent reply)";
+  }
+  return "I'm running in demo mode right now (no AI key connected yet), so I can answer the resort basics — check-out, breakfast, WiFi, tours, towels, and payments. Add a free OpenRouter or NVIDIA key in Admin → Agent Settings and I can do everything, including live orders and bookings. (Demo agent reply)";
 }
 
 export class ModelUnavailableError extends Error {
@@ -147,7 +209,10 @@ export async function callModel(
     return reply;
   }
 
-  if (!config.apiKey) throw new ModelUnavailableError();
+  if (!config.apiKey) {
+    if (demoModeEnabled()) return demoAgentReply(messages);
+    throw new ModelUnavailableError();
+  }
 
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",
@@ -166,7 +231,8 @@ export async function callModel(
   });
 
   if (!response.ok) {
-    throw new Error(`OpenRouter ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    const label = config.provider === "nvidia" ? "NVIDIA NIM" : "OpenRouter";
+    throw new Error(`${label} ${response.status}: ${(await response.text()).slice(0, 300)}`);
   }
   const data = await response.json();
   const reply = data?.choices?.[0]?.message?.content?.trim();
@@ -206,7 +272,12 @@ export async function callModelWithTools(
     return { content, tool_calls: [], supportsTools: false };
   }
 
-  if (!config.apiKey) throw new ModelUnavailableError();
+  if (!config.apiKey) {
+    // Demo mode: answer in text and report no native tools, so callers take
+    // their keyword path and land on the same demo reply via callModel.
+    if (demoModeEnabled()) return { content: demoAgentReply(messages as Array<{ role: string; content: string }>), tool_calls: [], supportsTools: false };
+    throw new ModelUnavailableError();
+  }
 
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",
