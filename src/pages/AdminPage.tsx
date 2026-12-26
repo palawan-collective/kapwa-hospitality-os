@@ -493,6 +493,8 @@ const AdminPage = () => {
       guest_name: addingToOrder.guest_name || '',
       staff_name: addingToOrder.staff_name || localStorage.getItem('emp_name') || '',
       payment_type: addingToOrder.payment_type || '',
+      // Items added by staff onto an existing order keep that order's source.
+      source: addingToOrder.source || 'pos',
     });
     qc.invalidateQueries({ queryKey: ['orders-admin'] });
     setAddingToOrder(null);

@@ -421,6 +421,7 @@ export async function orderFood(
       kitchen_status: hasKitchen ? "pending" : "ready",
       bar_status: hasBar ? "pending" : "ready",
       staff_name: "Guest Self-Service",
+      source: "online",
     })
     .select("id, status, total, service_charge")
     .single();

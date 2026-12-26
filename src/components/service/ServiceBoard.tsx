@@ -133,7 +133,7 @@ const ServiceBoard = ({ department }: ServiceBoardProps) => {
       });
     } else {
       // Reception/Cashier view
-      relevantOrders.forEach(o => {
+      visibleOrders.forEach(o => {
         if (o.status === 'New') cols.New.push(o);
         else if (o.status === 'Preparing') cols.Preparing.push(o);
         else if (o.status === 'Ready') cols.Ready.push(o);

@@ -152,6 +152,27 @@ const ServiceOrderCard = ({ order, department, permissions, onAction, onOpenDeta
             <Receipt className="w-3 h-3" /> Tab
           </Badge>
         )}
+        {/* Source badge: where this order came from (online guest vs staff POS) */}
+        {orderSource === 'online' && (
+          <Badge variant="outline" className="font-body text-[10px] h-5 gap-1 bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+            <Smartphone className="w-3 h-3" /> Online
+          </Badge>
+        )}
+        {orderSource === 'pos' && (
+          <Badge variant="outline" className="font-body text-[10px] h-5 gap-1 bg-gold/15 text-gold border-gold/30">
+            <Store className="w-3 h-3" /> POS
+          </Badge>
+        )}
+        {orderSource === 'import' && (
+          <Badge variant="outline" className="font-body text-[10px] h-5 gap-1 bg-muted text-muted-foreground border-border">
+            <FileUp className="w-3 h-3" /> {ORDER_SOURCE_LABELS.import}
+          </Badge>
+        )}
+        {order.scheduled_for && (
+          <Badge variant="outline" className="font-body text-[10px] h-5 gap-1 bg-blue-500/15 text-blue-400 border-blue-500/30">
+            <Clock className="w-3 h-3" /> {format(new Date(order.scheduled_for), 'h:mm a')}
+          </Badge>
+        )}
       </div>
 
       {/* Items list */}

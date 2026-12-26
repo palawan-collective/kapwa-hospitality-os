@@ -322,6 +322,21 @@ const DepartmentOrdersView = ({ department, embedded = false }: DepartmentOrders
             </p>
           </div>
           <div className="flex items-center gap-1.5">
+            {deriveOrderSource(order) === 'online' && (
+              <Badge variant="outline" className="font-body text-[10px] gap-1 bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+                <Smartphone className="w-3 h-3" /> Online
+              </Badge>
+            )}
+            {deriveOrderSource(order) === 'pos' && (
+              <Badge variant="outline" className="font-body text-[10px] gap-1 bg-gold/15 text-gold border-gold/30">
+                <Store className="w-3 h-3" /> POS
+              </Badge>
+            )}
+            {deriveOrderSource(order) === 'import' && (
+              <Badge variant="outline" className="font-body text-[10px] gap-1 bg-muted text-muted-foreground border-border">
+                <FileUp className="w-3 h-3" /> {ORDER_SOURCE_LABELS.import}
+              </Badge>
+            )}
             <Badge variant="outline" className={`font-body text-xs ${DEPT_STATUS_COLORS[deptStatus]}`}>
               {DEPT_STATUS_LABELS[deptStatus]}
             </Badge>

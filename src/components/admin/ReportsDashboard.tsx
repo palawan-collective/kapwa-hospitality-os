@@ -364,6 +364,7 @@ const ReportsDashboard = ({ readOnly = false }: { readOnly?: boolean }) => {
           payment_type: paymentType || '',
           status: status?.trim() || 'closed',
           created_at: createdAt,
+          source: 'import',
         });
       }
       if (rows.length === 0) {

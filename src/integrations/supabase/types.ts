@@ -1839,6 +1839,7 @@ export type Database = {
           room_id?: string | null
           scheduled_for?: string | null
           service_charge?: number
+          source?: string | null
           staff_name?: string
           status?: string
           tab_id?: string | null

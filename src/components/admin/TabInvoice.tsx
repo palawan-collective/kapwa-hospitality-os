@@ -208,6 +208,7 @@ const TabInvoice = ({ tabId, onClose, isAdmin }: TabInvoiceProps) => {
         total,
         service_charge: serviceCharge,
         status: 'New',
+        source: 'pos',
       });
 
       setCart([]);

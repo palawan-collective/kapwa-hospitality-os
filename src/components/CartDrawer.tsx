@@ -308,6 +308,10 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
         room_id: roomUnit?.id || null,
         tax_details: taxDetails,
         staff_name: staffName,
+        // Kitchen/bar boards badge + filter by where the order came from.
+        // This drawer only checks out in staff (POS) or guest-order (online)
+        // mode — browse-only guest mode never reaches checkout.
+        source: isGuestOrder ? 'online' : 'pos',
       };
       if (scheduledFor) insertData.scheduled_for = scheduledFor;
 
