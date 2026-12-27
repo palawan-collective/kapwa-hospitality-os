@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
-**Status date:** 27 December 2026  
-**Current stage:** Stage 9 approval/reversal/audit controls passed on the isolated test DB and applied to the local demo DB (single resort). Final hardening and production-readiness review remain.  
+**Status date:** 28 December 2026  
+**Current stage:** Stage 10 AR/AP subledgers, bank accounts/reconciliation, cash flow and period close passed on the isolated test DB and applied to the local demo DB (single resort). Final hardening and production-readiness review remain.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -32,12 +32,12 @@
 | 13 | Configurable chart of accounts per resort | Partial — Stage 6 | `accounts` per resort with code/name/type/normal balance/parent/active; demo COA seeded; no admin UI | COA admin UI + mappings |
 | 14 | Standard categories: assets, liabilities, equity, revenue, expenses | Partial — Stage 6 | Account type and normal-balance checks; demo accounts cover all five categories | Validation/reporting |
 | 15 | Journal entries with double-entry bookkeeping | Partial — Stage 7 | `journal_entries` + `journal_lines`; draft posting, balance check, immutability, closed-period guard; idempotent outbox/mapping processor creates balanced drafts; no production event sources yet | Wire real booking/order/expense/payment events |
-| 16 | General ledger | Partial — Stage 8 | Journal entries/lines are the GL source; automated drafts via outbox; `trial_balance`, `pnl_gl_summary`, `balance_sheet_summary` read posted entries only | AP/AR subledger + cash flow |
+| 16 | General ledger | Partial — Stage 8 / Stage 10 | Journal entries/lines are the GL source; automated drafts via outbox; `trial_balance`, `pnl_gl_summary`, `balance_sheet_summary` read posted entries only. Stage 10 adds AR/AP subledgers, bank accounts/reconciliations, cash flow and period close; all 10 SQL suites pass. | UI data-load test with a staff token; production deploy |
 | 17 | Trial balance | Partial — Stage 8 | `trial_balance(resort, start, end)` returns account debit/credit/balance from posted journal lines; test 700/700 | Period locks/reconciliation |
 | 18 | P&L | Partial — Stage 8 | `pnl_settings` + `pnl_summary` (operational/accrual); new `pnl_gl_summary` from posted GL lines; test 500 revenue / 200 expenses / 300 net | UI adoption and mapping reconciliation |
 | 19 | Balance sheet | Partial — Stage 8 | `balance_sheet_summary` from posted GL: assets/liabilities/equity plus net profit; test difference 0 with 300 assets/300 net | Retained-earnings rollforward and full equity |
-| 20 | Cash flow | Not started | — | Build from payments/expenses/payroll |
-| 21 | Accounts receivable / accounts payable | Not started | No AR/AP ledgers | Add AR/AP and aging |
+| 20 | Cash flow | Partial — Stage 10 | `cash_flow_statement` derives operating cash from posted 1000/1010 GL lines; test verifies operating cash 400 and closing cash 400 on a balanced fixture. | Wire into `/admin/finance`; reconcile to bank statements |
+| 21 | Accounts receivable / accounts payable | Partial — Stage 10 | `customers`, `suppliers`, `ar_invoices`, `ap_invoices`, `ar_aging`, `ap_aging` exist with RLS and admin writes; test verifies AR 800/1-30 and AP 500/1-30. | Seed AR/AP from operational records; wire into `/admin/finance`; reconcile aging to source invoices |
 | 22 | Booking/accommodation revenue | Partial | `paid_amount`/`addons_total`; add-on double-count (F-03) | Reconcile to payment ledger |
 | 23 | POS/F&B/bar revenue | Partial | Orders exist; service charge handling and COGS need definition | Define gross/net + service charge treatment |
 | 24 | Payments | Partial — Stage 5 | `payments` + `payment_allocations`; record/allocate/refund functions; full allocation/refund balance checks; existing `room_transactions` retained | Reconcile/backfill to old ledger; app UI |
@@ -47,7 +47,7 @@
 | 28 | Payroll | Partial | Rates/time entries/payments exist; no currency/net/components/deductions | Payroll register + components |
 | 29 | Tax/VAT | Partial | VAT fields/breakdowns exist; no tax register/return | Tax ledger + register |
 | 30 | Invoices and receipts | Partial | PDF generation only; no ledger/sequence/archive | Invoice/receipt ledger |
-| 31 | Financial dashboards and charts | Partial | Dashboard/P&L exist; not ledger-backed | One reporting engine |
+| 31 | Financial dashboards and charts | Partial — Stage 10 | `/admin/finance` renders overview/COA/GL/journals/approvals/payments/AR-AP/bank/periods/audit and uses `formatMoney`; build passes and the page renders. Data path is verified through REST. | Staff-token UI data-load test; production deploy |
 | 32 | Reports and accounting exports | Partial | PDF export exists; accounting export not verified | CSV/PDF exports tied to ledger |
 | 33 | Guest-facing interfaces | Partial | Guest portal/payments exist; ₱ hard-coded | Currency + ledger-aware display |
 | 34 | Admin/staff interfaces | Partial | Screens exist; ₱ hard-coded; permissions weak | Currency + RLS + role checks |
@@ -56,7 +56,7 @@
 | 37 | Multi-resort support | Partial — Stage 2 implemented on test/demo | `resorts`/`resort_members`; 62 tenant tables scoped and backfilled (0 nulls); 0 tenant tables with RLS off; 292 policies. Multi-resort demo install and app active-resort selector remain. | Stage 3 + app selector/Edge deploy |
 | 38 | Audit trail and history | Partial — Stage 9 | `financial_audit_log` for approvals/reversals; existing audit logs/room transactions remain; not a complete event ledger | Append-only event log + UI |
 | 39 | Historical records preservation | Not started/risk | No currency/ledger history; risk of relabeling | Migration plan + immutability |
-| 40 | Testing/acceptance for every financial flow | Partial — Stage 1 security tests pass; full financial flows remain | `supabase/tests/stage1_rls_test.sql` passes (exit 0); live API evidence: anon writes denied, Maria allowed, guest intake INSERT allowed, guest UPDATE denied. See `docs/security/STAGE1-RLS-EVIDENCE.md`. | Continue financial-flow and reconciliation tests |
+| 40 | Testing/acceptance for every financial flow | Partial — Stages 1–10 SQL suites pass; full financial flows remain | All `supabase/tests/stage*_test.sql` pass (exit 0) on `kapwa_rls_test`: Stage 1 23/23, Stage 2 10/10, Stage 3 6/6, Stage 4 2/2, Stage 5 payments/refunds/tenancy, Stage 6 GL guards, Stage 7 idempotent automation, Stage 8 reports, Stage 9 approvals/audit, Stage 10 AR/AP/bank/cash-flow/period-close. `npm test` 35/35. See `docs/security/` and `docs/FINANCIAL-IMPLEMENTATION-PLAN.md`. | Continue UI data-load/E2E, backfill reconciliation, production-readiness review |
 
 ---
 
@@ -85,7 +85,16 @@ Do not start the next gate until the current gate has passing happy-path and fai
 
 ---
 
-## 5. Stage 1 evidence (27 December 2026)
+## 5. Stage 10 evidence (28 December 2026)
+
+- Migration: `supabase/migrations/20261227000010_stage10_subledgers_reports.sql`.
+- Test: `supabase/tests/stage10_subledgers_test.sql` — passes on isolated `kapwa_rls_test` (exit 0, rolled back): AR aging 800 / 1-30, AP aging 500 / 1-30, bank reconciliation computed 400 / difference 0, operating cash flow 400, closing cash 400, draft blocks period close, posted period closes.
+- Applied to local demo `postgres`; `ar_invoices`, `ap_invoices`, `bank_accounts`, `bank_transactions`, `bank_reconciliations` exist and are empty (no seeded AR/AP/bank data yet).
+- Security: RLS enabled on the new subledger/bank tables; authenticated SELECT scoped by `current_resort_id()`; admin-only writes; `posting_periods` scoped; audit row written on close.
+- Full detail: `docs/FINANCIAL-IMPLEMENTATION-PLAN.md` data-shape block; this checklist rows 16, 20, 21 and 40.
+- Not done: AR/AP seeding from bookings/orders/expenses, bank reconciliation UI, backfill/reconciliation report, production apply, merge/deploy.
+
+## 6. Stage 1 evidence (27 December 2026)
 
 - Migration: `supabase/migrations/20261227000001_stage1_rls_security.sql`.
 - Tests: `supabase/tests/stage1_rls_test.sql` — passes on isolated `kapwa_rls_test` DB (exit 0), all writes rolled back.
