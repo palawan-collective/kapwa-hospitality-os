@@ -145,7 +145,7 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
   const { data: kitchenSettings } = useQuery({
     queryKey: ['settings'],
     queryFn: async () => {
-      const { data } = await supabase.from('settings').select('*').limit(1).maybeSingle();
+      const { data } = await supabase.from('settings').select('kitchen_whatsapp_number').limit(1).maybeSingle();
       return data;
     },
   });

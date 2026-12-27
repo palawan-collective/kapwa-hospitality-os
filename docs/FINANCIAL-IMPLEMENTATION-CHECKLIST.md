@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** demo + read-only audit complete. No accounting implementation started.  
+**Current stage:** Stage 1 RLS/security perimeter passed on the isolated test DB and applied to the local demo DB. Stage 2 multi-resort tenancy next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -52,11 +52,11 @@
 | 33 | Guest-facing interfaces | Partial | Guest portal/payments exist; ₱ hard-coded | Currency + ledger-aware display |
 | 34 | Admin/staff interfaces | Partial | Screens exist; ₱ hard-coded; permissions weak | Currency + RLS + role checks |
 | 35 | Agent responses and financial summaries | Partial | TALA/operator exist; financial summaries may hard-code ₱ | Currency-aware agent context |
-| 36 | Resort-level permissions and RLS | Broken/Partial | Public writes on financial tables; `time_entries` RLS off; payroll role-gated | Enable RLS, replace public policies, add tenant scope |
+| 36 | Resort-level permissions and RLS | Partial — Stage 1 passed; Stage 2 pending | Public writes removed from financial/config/time tables; `time_entries`/`weekly_schedules` RLS enabled; four narrow guest INSERT intake policies remain. See `docs/security/STAGE1-RLS-EVIDENCE.md`. Tenancy/resort scoping and role refinement remain. | Stage 2 tenancy + per-resort RLS |
 | 37 | Multi-resort support | Not started | Single-tenant schema; no `resort_id` on many tables | Tenancy design + migration |
 | 38 | Audit trail and history | Partial | Audit logs/room transactions exist; not a complete financial audit trail | Append-only financial event log |
 | 39 | Historical records preservation | Not started/risk | No currency/ledger history; risk of relabeling | Migration plan + immutability |
-| 40 | Testing/acceptance for every financial flow | Not started | Manual demo only; no automated financial tests | Test plan + automated reconciliation tests |
+| 40 | Testing/acceptance for every financial flow | Partial — Stage 1 security tests pass; full financial flows remain | `supabase/tests/stage1_rls_test.sql` passes (exit 0); live API evidence: anon writes denied, Maria allowed, guest intake INSERT allowed, guest UPDATE denied. See `docs/security/STAGE1-RLS-EVIDENCE.md`. | Continue financial-flow and reconciliation tests |
 
 ---
 
@@ -82,3 +82,15 @@
 - **Gate 7 — Multi-resort:** tenant isolation tests pass; no cross-resort reads/writes.
 
 Do not start the next gate until the current gate has passing happy-path and failure-path tests.
+
+---
+
+## 5. Stage 1 evidence (27 December 2026)
+
+- Migration: `supabase/migrations/20261227000001_stage1_rls_security.sql`.
+- Tests: `supabase/tests/stage1_rls_test.sql` — passes on isolated `kapwa_rls_test` DB (exit 0), all writes rolled back.
+- Backup: local demo dump SHA-256 `76d6766e0305bbaa06aef192cca036705d4e9836a24b589a96c3b12203e2b1cd`.
+- Policies: 254 before → 293 after. Public/anon write policies: 168 → 4 guest INSERT intake policies. RLS-disabled tables: 2 (`time_entries`, `weekly_schedules`) → 0.
+- Live API: anon INSERT expenses denied (401/42501); Maria INSERT/PATCH allowed; Jose PATCH settings 0 rows; anon guest order INSERT allowed; Maria order PATCH allowed; anon guest-request UPDATE denied; Maria guest-request INSERT allowed.
+- Full detail: `docs/security/STAGE1-RLS-EVIDENCE.md`; inventory CSVs in `docs/security/`.
+- Not done: production apply, merge to main, deploy, tenancy/resort scoping, full role-based access control.
