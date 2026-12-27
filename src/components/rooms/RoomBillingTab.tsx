@@ -23,6 +23,10 @@ import PrintBill from './PrintBill';
 import { toast } from 'sonner';
 import { logAudit } from '@/lib/auditLog';
 import { usePaymentMethods } from '@/hooks/usePaymentMethods';
+import { CURRENCIES, formatMoney, type CurrencyCode } from '@/lib/money';
+
+const money = (value: number, currency?: string | null) =>
+  formatMoney(value, (currency && currency in CURRENCIES ? currency : 'PHP') as CurrencyCode);
 
 const from = (t: string) => supabase.from(t as any) as any;
 
@@ -278,7 +282,7 @@ const RoomBillingTab = ({ unit, booking, guestName, readOnly = false }: RoomBill
   const handleDeleteTx = async (txId: string, txType: string, amount: number) => {
     if (!confirm(`Delete this ${txType.replace('_', ' ')} entry?`)) return;
     await from('room_transactions').delete().eq('id', txId);
-    await logAudit('deleted', 'room_transactions', txId, `Deleted ${txType} ₱${Math.abs(amount).toLocaleString()} for ${unit.name} by ${staffName}`);
+    await logAudit('deleted', 'room_transactions', txId, `Deleted ${txType} ${money(Math.abs(amount))} for ${unit.name} by ${staffName}`);
     qc.invalidateQueries({ queryKey: ['room-transactions', unit.id] });
     toast.success('Ledger entry deleted');
   };
@@ -287,7 +291,7 @@ const RoomBillingTab = ({ unit, booking, guestName, readOnly = false }: RoomBill
     const newAmt = parseFloat(editTxAmount);
     if (isNaN(newAmt)) { toast.error('Enter a valid amount'); return; }
     await from('room_transactions').update({ amount: newAmt, total_amount: newAmt, tax_amount: 0, service_charge_amount: 0 }).eq('id', txId);
-    await logAudit('updated', 'room_transactions', txId, `Edited ledger amount to ₱${newAmt.toLocaleString()} by ${staffName}`);
+    await logAudit('updated', 'room_transactions', txId, `Edited ledger amount to ${money(newAmt)} by ${staffName}`);
     qc.invalidateQueries({ queryKey: ['room-transactions', unit.id] });
     setEditingTxId(null);
     toast.success('Ledger entry updated');
@@ -871,7 +875,7 @@ const RoomBillingTab = ({ unit, booking, guestName, readOnly = false }: RoomBill
                     ) : (
                       <>
                         <p className={`font-display text-sm ${t.total_amount > 0 ? 'text-foreground' : 'text-green-400'}`}>
-                          {t.total_amount > 0 ? '' : '-'}₱{Math.abs(t.total_amount).toLocaleString()}
+                          {t.total_amount > 0 ? '' : '-'}{money(Math.abs(t.total_amount), t.currency_code)}
                         </p>
                         {!readOnly && (
                           <>
@@ -891,7 +895,7 @@ const RoomBillingTab = ({ unit, booking, guestName, readOnly = false }: RoomBill
                 </div>
                 {!isEditingThisTx && (t.tax_amount !== 0 || t.service_charge_amount !== 0) && (
                   <p className="font-body text-[10px] text-muted-foreground">
-                    Sub: ₱{Math.abs(t.amount).toLocaleString()} · Tax: ₱{Math.abs(t.tax_amount).toLocaleString()} · SC: ₱{Math.abs(t.service_charge_amount).toLocaleString()}
+                    Sub: {money(Math.abs(t.amount), t.currency_code)} · Tax: {money(Math.abs(t.tax_amount), t.currency_code)} · SC: {money(Math.abs(t.service_charge_amount), t.currency_code)}
                   </p>
                 )}
               </div>
@@ -969,7 +973,7 @@ const RoomBillingTab = ({ unit, booking, guestName, readOnly = false }: RoomBill
                     {charges.map(t => (
                       <div key={t.id} className="flex justify-between font-body text-sm">
                         <span className="text-muted-foreground truncate flex-1">{t.notes || t.transaction_type}</span>
-                        <span className="text-foreground">₱{t.total_amount.toLocaleString()}</span>
+                        <span className="text-foreground">{money(t.total_amount, t.currency_code)}</span>
                       </div>
                     ))}
                   </div>

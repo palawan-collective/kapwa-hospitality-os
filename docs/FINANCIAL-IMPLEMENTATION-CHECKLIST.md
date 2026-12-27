@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 2 multi-resort tenancy and per-resort RLS passed on the isolated test DB and applied to the local demo DB (single resort). Stage 3 ledger/journal foundation next.  
+**Current stage:** Stage 3 currency foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 4 corrected P&L next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -10,15 +10,15 @@
 
 | # | Requirement | Status | Evidence / note | Next step |
 |---|---|---|---|---|
-| 1 | PHP is the default for new resorts | Partial | Seed and UI assume PHP; there is no explicit default-currency setting checked in the audit | Add resort currency setting with PHP default |
-| 2 | USD and EUR are optional | Not started | No currency data or formatter support | Add currency codes and formatter |
-| 3 | Resort admin can select PHP/USD/EUR | Not started | No selector found | Add setting + validation |
-| 4 | Correct symbol, code, decimals and formatting everywhere | Partial/Blocked | 49 files, 394 `₱` occurrences; 49 files with `en-PH` | One currency formatter, used by all screens/exports |
-| 5 | Store currency code explicitly with every financial transaction | Not started | Only `expenses.currency` exists; bookings/orders/room transactions/payroll/time entries have none | Add currency to all money records; backfill explicitly |
+| 1 | PHP is the default for new resorts | Partial — Stage 3 | `resorts.default_currency` defaults PHP; money-table trigger falls back PHP; currencies seeded | Add a resort admin selector |
+| 2 | USD and EUR are optional | Partial — Stage 3 | `currencies` seeded with PHP/USD/EUR; `money.ts` formats/rounds; 4 unit tests | Add USD/EUR UI adoption |
+| 3 | Resort admin can select PHP/USD/EUR | Partial — Stage 3 | `resorts.default_currency` stored; admin-only via existing config policy | Add selector + validation |
+| 4 | Correct symbol, code, decimals and formatting everywhere | Partial — Stage 3 | `src/lib/money.ts` is the formatter; RoomBillingTab ledger uses it; many screens still hard-code ₱ | Replace remaining displays with `formatMoney` |
+| 5 | Store currency code explicitly with every financial transaction | Partial — Stage 3 | `currency_code` on 10 money tables; trigger defaults to resort currency; expenses backfilled from verified PHP; other historical rows remain NULL until verified | Backfill/report unknown rows |
 | 6 | Never change only the symbol while leaving the amount unchanged | Not implemented | Hard-coded symbols across UI | Enforce amount+currency together in the data/model |
 | 7 | Never silently convert historical records | Not started | No conversion logic; risk exists | Immutable original amounts/currencies; explicit conversions only |
-| 8 | Preserve original transaction amounts and currencies | Not started | Amounts exist, currency mostly missing | Add fields and migration/backfill |
-| 9 | Support exchange rates and conversion records | Not started | No rate tables | Add rate/conversion records |
+| 8 | Preserve original transaction amounts and currencies | Partial — Stage 3 | Amounts untouched; expenses `currency_code` backfilled from verified `currency` (all PHP); non-expense historical rows remain NULL, not silently converted | Document/verify before backfill |
+| 9 | Support exchange rates and conversion records | Partial — Stage 3 | `exchange_rates` table with pair/date/source/rate; no conversion posting yet | Add conversion entries/reporting |
 | 10 | Store the exchange rate used for each converted transaction | Not started | — | Rate + rate date + source per conversion |
 | 11 | Reports distinguish original transaction currency from reporting currency | Not started | Reports assume one currency | Add currency columns/report grouping |
 | 12 | One consistent currency configuration/formatting system; avoid duplicated logic | Not started | 49 files with hard-coded formatting | Shared module and lint/CI check |

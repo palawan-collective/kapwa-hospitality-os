@@ -1,10 +1,10 @@
 # KAPWA Financial Upgrade — Revised Implementation Plan
 
-**Status:** Stage 2 multi-resort tenancy + per-resort RLS is implemented and passing on the isolated test DB and applied to the local demo DB (single resort). Stage 3 ledger/journal foundation next.  
+**Status:** Stage 2 multi-resort tenancy + per-resort RLS and Stage 3 currency foundation are implemented and passing on the isolated test DB and applied to the local demo DB (single resort). Stage 4 corrected P&L next.  
 **Branch:** `demo/isla-verde-financial-audit`  
 **Baseline:** `8866be8` (main `02de865`)  
-**Current data shape:** 68 public base tables; **62 tenant-owned tables** have `resort_id`, 1 resort, 5 memberships, 0 null resort IDs, and 0 tenant tables with RLS disabled. The app is still single-resort per database.  
-**Accepted stage-1/2 deliverables:** demo data/reset plus `docs/FINANCIAL-AUDIT.md`, `docs/FINANCIAL-IMPLEMENTATION-CHECKLIST.md`, and `docs/security/STAGE2-TENANCY-EVIDENCE.md`.
+**Current data shape:** 70 public base tables; **62 tenant-owned tables** have `resort_id`; **10 money tables** have `currency_code`; 3 currencies are seeded; 0 exchange rates yet; 1 resort, 5 memberships, 0 null resort IDs, and 0 tenant tables with RLS disabled. The app is still single-resort per database.  
+**Accepted stage-1/2/3 deliverables:** demo data/reset plus `docs/FINANCIAL-AUDIT.md`, `docs/FINANCIAL-IMPLEMENTATION-CHECKLIST.md`, `docs/security/STAGE2-TENANCY-EVIDENCE.md`, and `docs/security/STAGE3-CURRENCY-EVIDENCE.md`.
 
 This plan keeps the original 40-row checklist intact and adds stage/gate mapping. No requirement is removed. “Done” requires evidence: a migration dry run, a reconciliation, or an automated test.
 
