@@ -36,9 +36,13 @@ Look for:
 
 Do not read every number. Point at the rooms and the current guest.
 
+**Navigation note:** the local admin build is a control tower. Use the dashboard
+sections below; some sidebar labels may not switch routes in this build. If a
+label does nothing, scroll the dashboard instead.
+
 ## 1:30–3:30 — Reception and the calendar
 
-Open **Reception**.
+In the admin dashboard, use the **current guest / reception** section.
 
 Say: “This is the front desk. The calendar shows the current week and the stays
 that matter today.”
@@ -49,8 +53,8 @@ Point to:
 - A-101: departed Dec 21, now to clean.
 - Upcoming: A-102, Jan 2–4; C-301, Jan 10–12.
 
-Click the current guest or room to show the booking, room rate and charges.
-If the calendar is on Week view, switch to Month to show the January stays.
+Use the **Booking Calendar** at the bottom of the dashboard. If it is on Week view,
+switch to Month to show the January stays.
 
 ## 3:30–5:00 — Guest portal and TALA
 
@@ -73,7 +77,8 @@ before the demo.
 
 ## 5:00–7:00 — Room service and the kitchen/bar
 
-Open **Orders** (or the kitchen/bar view).
+Use the dashboard **Folio / Pending Room Charges** section and the order/kitchen
+views. If the sidebar has a working Orders label, open that too.
 
 Say: “This is POS. Orders go to the right station, and the cashier can settle them.”
 
@@ -82,13 +87,15 @@ Show the two demo orders:
 - One closed order: ₱2,010 plus ₱150 service charge.
 - One served order: ₱1,670.
 
-Open the kitchen/bar columns to show the order moving. If the demo has a cashier
-view, show a payment/settlement action. Do not invent a payment if the screen is
-not ready; say it is the next step.
+The dashboard folio shows the pending room-service charge (2× Chicken Inasal and
+2× Pandan Shake, ₱2,010). Open the kitchen/bar columns if available to show the
+order moving. If a cashier settlement action is not ready, say it is the next
+step; do not invent a payment.
 
 ## 7:00–8:30 — Housekeeping
 
-Open **Housekeeping** or the housekeeping section of Resort Ops.
+Use the dashboard **Needs Cleaning** section (or the housekeeping view if the
+sidebar works).
 
 Say: “Housekeeping is a task board, not a note. Each room has a status and a task.”
 
@@ -103,7 +110,8 @@ Click one task to show the notes and status.
 
 ## 8:30–11:00 — Resort Ops P&L
 
-Open **Resort Ops** and the P&L/report view.
+Scroll to the **Monthly P&L Report** at the bottom of the admin dashboard. If a
+working Resort Ops/P&L route is available, open that instead.
 
 Say: “This is the management report. Revenue, expenses and net profit for the
 period.”

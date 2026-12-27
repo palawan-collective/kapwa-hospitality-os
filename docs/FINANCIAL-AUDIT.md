@@ -54,7 +54,8 @@ These should be preserved. The upgrade is not a rebuild.
 - `orders.total`, `room_transactions.amount`, `payroll_payments.amount`, `payroll_payments.bonus_amount`, and `time_entries.paid_amount` are numeric with no currency.
 - `menu_items.price`, `room_types.base_rate` and other rate fields have no currency.
 - `src/components/admin/ResortOpsPnLReport.tsx` formats with `toLocaleString('en-PH')` and hard-coded `₱` (lines 46–47, 153–155).
-- A scan of `src/` found **49 files with 394 `₱` occurrences** and **49 files with `en-PH` formatting**.
+- A scan of `src/` found **49 files containing ₱ or `en-PH` formatting (394 `₱`
+  occurrences and 17 explicit `en-PH` calls)**.
 - `src/lib/generateInvoicePdf.ts` uses a `P` prefix in some invoice lines, while the rest of the app uses `₱`; the formats disagree.
 
 **Impact**
