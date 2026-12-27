@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 7 automated balanced draft journal entries passed on the isolated test DB and applied to the local demo DB (single resort). Stage 8 trial balance/P&L/BS/cash-flow reporting next.  
+**Current stage:** Stage 8 trial balance and GL-based P&L/balance-sheet reporting passed on the isolated test DB and applied to the local demo DB (single resort). Stage 9 approval/reversal/audit controls next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -32,10 +32,10 @@
 | 13 | Configurable chart of accounts per resort | Partial — Stage 6 | `accounts` per resort with code/name/type/normal balance/parent/active; demo COA seeded; no admin UI | COA admin UI + mappings |
 | 14 | Standard categories: assets, liabilities, equity, revenue, expenses | Partial — Stage 6 | Account type and normal-balance checks; demo accounts cover all five categories | Validation/reporting |
 | 15 | Journal entries with double-entry bookkeeping | Partial — Stage 7 | `journal_entries` + `journal_lines`; draft posting, balance check, immutability, closed-period guard; idempotent outbox/mapping processor creates balanced drafts; no production event sources yet | Wire real booking/order/expense/payment events |
-| 16 | General ledger | Partial — Stage 7 | Journal entries/lines are the GL source; automated drafts via outbox; no trial-balance report/view yet | Trial balance + GL reports |
-| 17 | Trial balance | Not started | No trial-balance view/report yet | Build from posted journal lines |
-| 18 | P&L | Partial — Stage 4 | `pnl_settings` + `pnl_summary`: explicit accrual revenue (booking rate/add-ons + orders), costs, COGS subset, commission, payroll, pending separately; test net 650 / -349 with pending | Ledger-backed GL P&L in Stage 6; UI adoption |
-| 19 | Balance sheet | Not started | — | Build from GL/accounts |
+| 16 | General ledger | Partial — Stage 8 | Journal entries/lines are the GL source; automated drafts via outbox; `trial_balance`, `pnl_gl_summary`, `balance_sheet_summary` read posted entries only | AP/AR subledger + cash flow |
+| 17 | Trial balance | Partial — Stage 8 | `trial_balance(resort, start, end)` returns account debit/credit/balance from posted journal lines; test 700/700 | Period locks/reconciliation |
+| 18 | P&L | Partial — Stage 8 | `pnl_settings` + `pnl_summary` (operational/accrual); new `pnl_gl_summary` from posted GL lines; test 500 revenue / 200 expenses / 300 net | UI adoption and mapping reconciliation |
+| 19 | Balance sheet | Partial — Stage 8 | `balance_sheet_summary` from posted GL: assets/liabilities/equity plus net profit; test difference 0 with 300 assets/300 net | Retained-earnings rollforward and full equity |
 | 20 | Cash flow | Not started | — | Build from payments/expenses/payroll |
 | 21 | Accounts receivable / accounts payable | Not started | No AR/AP ledgers | Add AR/AP and aging |
 | 22 | Booking/accommodation revenue | Partial | `paid_amount`/`addons_total`; add-on double-count (F-03) | Reconcile to payment ledger |
