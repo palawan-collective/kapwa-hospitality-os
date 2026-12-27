@@ -28,6 +28,7 @@ import ServiceReceptionPage from "./pages/ServiceReceptionPage";
 import ServiceCashierPage from "./pages/ServiceCashierPage";
 import ServiceWaitstaffPage from "./pages/ServiceWaitstaffPage";
 import ServiceToursPage from "./pages/ServiceToursPage";
+import FinancialConsole from "./pages/FinancialConsole";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const App = () => (
             <Route path="/admin" element={<RequireAuth adminOnly><AdminPage /></RequireAuth>} />
             <Route path="/admin/bot-settings" element={<RequireAuth adminOnly><BotSettingsPage /></RequireAuth>} />
             <Route path="/admin/operator" element={<RequireAuth adminOnly><ResortOperatorPage /></RequireAuth>} />
+            <Route path="/admin/finance" element={<RequireAuth adminOnly><FinancialConsole /></RequireAuth>} />
 
             <Route path="/order-type" element={<RequireAuth requiredPermission="orders"><OrderType /></RequireAuth>} />
             <Route path="/employee" element={<RequireAuth><EmployeePage /></RequireAuth>} />
