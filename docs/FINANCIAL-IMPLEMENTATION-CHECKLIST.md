@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 3 currency foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 4 corrected P&L next.  
+**Current stage:** Stage 4 P&L reporting foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 5 payment/deposit/refund records next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -34,7 +34,7 @@
 | 15 | Journal entries with double-entry bookkeeping | Not started | No journal/GL | Add journal lines + balancing rule |
 | 16 | General ledger | Not started | — | GL ledger from journal entries |
 | 17 | Trial balance | Not started | — | Trial balance report + reconciliation |
-| 18 | P&L | Partial | P&L report exists, but sums bookings/orders/expenses; not ledger-based | Replace/report from GL |
+| 18 | P&L | Partial — Stage 4 | `pnl_settings` + `pnl_summary`: explicit accrual revenue (booking rate/add-ons + orders), costs, COGS subset, commission, payroll, pending separately; test net 650 / -349 with pending | Ledger-backed GL P&L in Stage 6; UI adoption |
 | 19 | Balance sheet | Not started | — | Build from GL/accounts |
 | 20 | Cash flow | Not started | — | Build from payments/expenses/payroll |
 | 21 | Accounts receivable / accounts payable | Not started | No AR/AP ledgers | Add AR/AP and aging |
