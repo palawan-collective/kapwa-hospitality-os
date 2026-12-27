@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 8 trial balance and GL-based P&L/balance-sheet reporting passed on the isolated test DB and applied to the local demo DB (single resort). Stage 9 approval/reversal/audit controls next.  
+**Current stage:** Stage 9 approval/reversal/audit controls passed on the isolated test DB and applied to the local demo DB (single resort). Final hardening and production-readiness review remain.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -42,7 +42,7 @@
 | 23 | POS/F&B/bar revenue | Partial | Orders exist; service charge handling and COGS need definition | Define gross/net + service charge treatment |
 | 24 | Payments | Partial — Stage 5 | `payments` + `payment_allocations`; record/allocate/refund functions; full allocation/refund balance checks; existing `room_transactions` retained | Reconcile/backfill to old ledger; app UI |
 | 25 | Deposits | Partial — Stage 5 | `deposits` table with held/applied/refunded/cancelled status | Apply/release deposits; app UI |
-| 26 | Refunds | Partial — Stage 5 | `refunds` table with approved status and balance cap; refunds move payment to `refunded` | Approval workflow/audit; reversals |
+| 26 | Refunds | Partial — Stage 9 | `refunds` table with balance cap; `approval_requests` + `financial_audit_log`; approved-only reversal path; rejected approval cannot reverse | Payment/refund posting gate and UI |
 | 27 | Expenses | Partial | `expenses` + Resort Ops mirror; pending included; currency only on one table | Normalize + status/currency |
 | 28 | Payroll | Partial | Rates/time entries/payments exist; no currency/net/components/deductions | Payroll register + components |
 | 29 | Tax/VAT | Partial | VAT fields/breakdowns exist; no tax register/return | Tax ledger + register |
@@ -54,7 +54,7 @@
 | 35 | Agent responses and financial summaries | Partial | TALA/operator exist; financial summaries may hard-code ₱ | Currency-aware agent context |
 | 36 | Resort-level permissions and RLS | Partial — Stage 1 passed; Stage 2 tenancy + per-resort RLS passed on test/demo | Stage 2 added `resort_id` to 62 tenant tables, `resorts`/`resort_members`, backfill, trigger stamping, per-resort policies, and admin-only config updates. Stage1 suite still passes. See `docs/security/STAGE2-TENANCY-EVIDENCE.md`. | Stage 3 ledger + role refinement |
 | 37 | Multi-resort support | Partial — Stage 2 implemented on test/demo | `resorts`/`resort_members`; 62 tenant tables scoped and backfilled (0 nulls); 0 tenant tables with RLS off; 292 policies. Multi-resort demo install and app active-resort selector remain. | Stage 3 + app selector/Edge deploy |
-| 38 | Audit trail and history | Partial | Audit logs/room transactions exist; not a complete financial audit trail | Append-only financial event log |
+| 38 | Audit trail and history | Partial — Stage 9 | `financial_audit_log` for approvals/reversals; existing audit logs/room transactions remain; not a complete event ledger | Append-only event log + UI |
 | 39 | Historical records preservation | Not started/risk | No currency/ledger history; risk of relabeling | Migration plan + immutability |
 | 40 | Testing/acceptance for every financial flow | Partial — Stage 1 security tests pass; full financial flows remain | `supabase/tests/stage1_rls_test.sql` passes (exit 0); live API evidence: anon writes denied, Maria allowed, guest intake INSERT allowed, guest UPDATE denied. See `docs/security/STAGE1-RLS-EVIDENCE.md`. | Continue financial-flow and reconciliation tests |
 
