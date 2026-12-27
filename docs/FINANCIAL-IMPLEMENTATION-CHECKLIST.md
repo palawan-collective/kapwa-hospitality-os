@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 4 P&L reporting foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 5 payment/deposit/refund records next.  
+**Current stage:** Stage 5 payment/allocation/refund records foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 6 chart of accounts and double-entry ledger next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -40,9 +40,9 @@
 | 21 | Accounts receivable / accounts payable | Not started | No AR/AP ledgers | Add AR/AP and aging |
 | 22 | Booking/accommodation revenue | Partial | `paid_amount`/`addons_total`; add-on double-count (F-03) | Reconcile to payment ledger |
 | 23 | POS/F&B/bar revenue | Partial | Orders exist; service charge handling and COGS need definition | Define gross/net + service charge treatment |
-| 24 | Payments | Partial/Not started | `room_transactions` ledger; no payment table | Payment ledger + allocation |
-| 25 | Deposits | Not started | Folded into `paid_amount`; no deposit field | Deposit ledger/allocation |
-| 26 | Refunds | Not started | No refund table | Refund/reversal records |
+| 24 | Payments | Partial — Stage 5 | `payments` + `payment_allocations`; record/allocate/refund functions; full allocation/refund balance checks; existing `room_transactions` retained | Reconcile/backfill to old ledger; app UI |
+| 25 | Deposits | Partial — Stage 5 | `deposits` table with held/applied/refunded/cancelled status | Apply/release deposits; app UI |
+| 26 | Refunds | Partial — Stage 5 | `refunds` table with approved status and balance cap; refunds move payment to `refunded` | Approval workflow/audit; reversals |
 | 27 | Expenses | Partial | `expenses` + Resort Ops mirror; pending included; currency only on one table | Normalize + status/currency |
 | 28 | Payroll | Partial | Rates/time entries/payments exist; no currency/net/components/deductions | Payroll register + components |
 | 29 | Tax/VAT | Partial | VAT fields/breakdowns exist; no tax register/return | Tax ledger + register |
