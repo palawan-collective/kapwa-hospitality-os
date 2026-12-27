@@ -1,10 +1,10 @@
 # KAPWA Financial Upgrade — Revised Implementation Plan
 
-**Status:** Stages 2–5 are implemented and passing on the isolated test DB and applied to the local demo DB (single resort): tenancy/RLS, currency foundation, explicit P&L reporting, and payment/allocation/refund records. Stage 6 chart of accounts and double-entry ledger next.  
+**Status:** Stages 2–6 are implemented and passing on the isolated test DB and applied to the local demo DB (single resort): tenancy/RLS, currency foundation, explicit P&L reporting, payment records, and chart-of-accounts/double-entry journal foundation. Stage 7 automated journal entry drafting next.  
 **Branch:** `demo/isla-verde-financial-audit`  
 **Baseline:** `8866be8` (main `02de865`)  
-**Current data shape:** 75 public base tables; **62 tenant-owned tables** have `resort_id`; **10 money tables** have `currency_code`; 3 currencies are seeded; 0 exchange rates yet; 1 resort, 5 memberships, 0 null resort IDs, and 0 tenant tables with RLS disabled; `pnl_settings` is seeded for the active resort. New Stage 5 payment/refund/deposit tables are tenant-scoped. The app is still single-resort per database.  
-**Accepted stage-1/2/3/4/5 deliverables:** demo data/reset plus `docs/FINANCIAL-AUDIT.md`, `docs/FINANCIAL-IMPLEMENTATION-CHECKLIST.md`, `docs/security/STAGE2-TENANCY-EVIDENCE.md`, `docs/security/STAGE3-CURRENCY-EVIDENCE.md`, `docs/security/STAGE4-PNL-EVIDENCE.md`, and `docs/security/STAGE5-PAYMENTS-EVIDENCE.md`.
+**Current data shape:** 79 public base tables; **62 tenant-owned tables** have `resort_id`; **10 money tables** have `currency_code`; 3 currencies are seeded; 0 exchange rates yet; 1 resort, 5 memberships, 0 null resort IDs, and 0 tenant tables with RLS disabled; `pnl_settings` is seeded for the active resort; Stage 5 payment tables and Stage 6 COA/journal tables are tenant-scoped. The app is still single-resort per database.  
+**Accepted stage-1/2/3/4/5/6 deliverables:** demo data/reset plus `docs/FINANCIAL-AUDIT.md`, `docs/FINANCIAL-IMPLEMENTATION-CHECKLIST.md`, `docs/security/STAGE2-TENANCY-EVIDENCE.md`, `docs/security/STAGE3-CURRENCY-EVIDENCE.md`, `docs/security/STAGE4-PNL-EVIDENCE.md`, `docs/security/STAGE5-PAYMENTS-EVIDENCE.md`, and `docs/security/STAGE6-GL-EVIDENCE.md`.
 
 This plan keeps the original 40-row checklist intact and adds stage/gate mapping. No requirement is removed. “Done” requires evidence: a migration dry run, a reconciliation, or an automated test.
 

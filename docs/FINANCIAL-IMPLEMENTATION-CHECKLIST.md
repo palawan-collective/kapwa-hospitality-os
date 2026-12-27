@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 5 payment/allocation/refund records foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 6 chart of accounts and double-entry ledger next.  
+**Current stage:** Stage 6 chart-of-accounts and double-entry journal foundation passed on the isolated test DB and applied to the local demo DB (single resort). Stage 7 automated journal entry drafting next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -29,11 +29,11 @@
 
 | # | Requirement | Status | Evidence / note | Next step |
 |---|---|---|---|---|
-| 13 | Configurable chart of accounts per resort | Not started | No COA tables | Add COA + admin UI |
-| 14 | Standard categories: assets, liabilities, equity, revenue, expenses | Not started | — | COA taxonomy + validation |
-| 15 | Journal entries with double-entry bookkeeping | Not started | No journal/GL | Add journal lines + balancing rule |
-| 16 | General ledger | Not started | — | GL ledger from journal entries |
-| 17 | Trial balance | Not started | — | Trial balance report + reconciliation |
+| 13 | Configurable chart of accounts per resort | Partial — Stage 6 | `accounts` per resort with code/name/type/normal balance/parent/active; demo COA seeded; no admin UI | COA admin UI + mappings |
+| 14 | Standard categories: assets, liabilities, equity, revenue, expenses | Partial — Stage 6 | Account type and normal-balance checks; demo accounts cover all five categories | Validation/reporting |
+| 15 | Journal entries with double-entry bookkeeping | Partial — Stage 6 | `journal_entries` + `journal_lines`; draft posting, balance check, posted immutability, closed-period guard; no event automation | Event mapping/auto-draft |
+| 16 | General ledger | Partial — Stage 6 | Journal entries/lines are the GL source; no trial-balance report/view yet | Trial balance + GL reports |
+| 17 | Trial balance | Not started | No trial-balance view/report yet | Build from posted journal lines |
 | 18 | P&L | Partial — Stage 4 | `pnl_settings` + `pnl_summary`: explicit accrual revenue (booking rate/add-ons + orders), costs, COGS subset, commission, payroll, pending separately; test net 650 / -349 with pending | Ledger-backed GL P&L in Stage 6; UI adoption |
 | 19 | Balance sheet | Not started | — | Build from GL/accounts |
 | 20 | Cash flow | Not started | — | Build from payments/expenses/payroll |
