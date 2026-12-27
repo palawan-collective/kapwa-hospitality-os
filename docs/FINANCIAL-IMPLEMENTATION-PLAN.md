@@ -1,10 +1,10 @@
 # KAPWA Financial Upgrade — Revised Implementation Plan
 
-**Status:** Plan only. No accounting tables, schema changes, production changes, deploys or main merges have been made.  
+**Status:** Stage 2 multi-resort tenancy + per-resort RLS is implemented and passing on the isolated test DB and applied to the local demo DB (single resort). Stage 3 ledger/journal foundation next.  
 **Branch:** `demo/isla-verde-financial-audit`  
 **Baseline:** `8866be8` (main `02de865`)  
-**Current data shape:** 68 public base tables; **zero** tables have a `resort_id` column. The app is single-resort per database.  
-**Accepted stage-1 deliverables:** demo data/reset plus `docs/FINANCIAL-AUDIT.md` and `docs/FINANCIAL-IMPLEMENTATION-CHECKLIST.md`.
+**Current data shape:** 68 public base tables; **62 tenant-owned tables** have `resort_id`, 1 resort, 5 memberships, 0 null resort IDs, and 0 tenant tables with RLS disabled. The app is still single-resort per database.  
+**Accepted stage-1/2 deliverables:** demo data/reset plus `docs/FINANCIAL-AUDIT.md`, `docs/FINANCIAL-IMPLEMENTATION-CHECKLIST.md`, and `docs/security/STAGE2-TENANCY-EVIDENCE.md`.
 
 This plan keeps the original 40-row checklist intact and adds stage/gate mapping. No requirement is removed. “Done” requires evidence: a migration dry run, a reconciliation, or an automated test.
 
@@ -31,7 +31,7 @@ This plan keeps the original 40-row checklist intact and adds stage/gate mapping
 - `resort_members`: employee/user identity, resort_id, role, status, active flag. One person may belong to multiple resorts; the JWT carries the **active resort**.
 - A server-side `current_resort_id()` function reads the authenticated JWT/resort membership. RLS uses it. The client cannot choose another resort without a valid membership and a new active-resort session.
 
-Existing `resort_profile` becomes the first resort / compatibility source. Existing employee PIN/JWT data must be mapped to a membership. If staff can work at more than one resort, the app needs an active-resort selector; if not, each employee is pinned to one resort. This is a required decision before Stage 2.
+Existing `resort_profile` becomes the first resort / compatibility source. Existing employee PIN/JWT data must be mapped to a membership. If staff can work at more than one resort, the app needs an active-resort selector; if not, each employee is pinned to one resort. **Resolved in Stage 2:** the installation is single-resort by default. `resorts`/`resort_members` allow authorised multi-resort membership; the JWT carries the active resort. No client-chosen resort is trusted.
 
 ### 1.2 Classify all 68 tables before adding columns
 

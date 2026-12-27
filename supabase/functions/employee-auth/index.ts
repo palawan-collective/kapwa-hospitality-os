@@ -101,7 +101,7 @@ async function signStaffJwt(payload: Record<string, unknown>, secret: string): P
 }
 
 /** Returns a signed staff JWT, or null when STAFF_JWT_SECRET is not configured. */
-async function mintStaffToken(emp: any, permissions: string[], isAdmin: boolean): Promise<string | null> {
+async function mintStaffToken(emp: any, permissions: string[], isAdmin: boolean, resortId: string): Promise<string | null> {
   const secret = Deno.env.get('STAFF_JWT_SECRET');
   if (!secret) return null;
   const now = Math.floor(Date.now() / 1000);
@@ -111,6 +111,7 @@ async function mintStaffToken(emp: any, permissions: string[], isAdmin: boolean)
     aud: 'authenticated',
     role: 'authenticated',
     employee_id: emp.id,
+    resort_id: resortId,
     name: emp.name ?? emp.display_name ?? '',
     permissions,
     is_admin: isAdmin,
@@ -188,6 +189,28 @@ async function verifyPin(pin: string, stored: string): Promise<boolean> {
     if (derivedArray[i] !== storedHash[i]) match = false;
   }
   return match;
+}
+
+async function resolveActiveResort(supabase: any, employeeId: string, requestedResortId?: string): Promise<string | null> {
+  if (requestedResortId) {
+    const { data: member } = await supabase
+      .from('resort_members')
+      .select('resort_id')
+      .eq('employee_id', employeeId)
+      .eq('resort_id', requestedResortId)
+      .eq('active', true)
+      .maybeSingle();
+    return member?.resort_id ?? null;
+  }
+  const { data: member } = await supabase
+    .from('resort_members')
+    .select('resort_id')
+    .eq('employee_id', employeeId)
+    .eq('active', true)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  return member?.resort_id ?? null;
 }
 
 Deno.serve(async (req) => {
@@ -283,9 +306,11 @@ Deno.serve(async (req) => {
       const permList = (perms || []).map((p: any) => p.permission);
       const isAdmin = permList.includes('admin');
       clearPinFailures(attemptKey);
+      const resortId = await resolveActiveResort(supabase, emp.id, body.resort_id);
+      if (!resortId) return businessError('No active resort membership. Ask your administrator.', 403);
       const { password_hash, ...safeEmp } = emp;
-      const token = await mintStaffToken(emp, permList, isAdmin);
-      return respond({ employee: safeEmp, isAdmin, permissions: permList, token });
+      const token = await mintStaffToken(emp, permList, isAdmin, resortId);
+      return respond({ employee: safeEmp, isAdmin, permissions: permList, resort_id: resortId, token });
     }
 
     if (action === 'admin-verify') {
@@ -326,9 +351,11 @@ Deno.serve(async (req) => {
 
       const { data: allPerms } = await supabase.from('employee_permissions').select('permission').eq('employee_id', emp.id);
       const permList = (allPerms || []).map((p: any) => p.permission);
+      const resortId = await resolveActiveResort(supabase, emp.id, body.resort_id);
+      if (!resortId) return businessError('No active resort membership. Ask your administrator.', 403);
       const { password_hash, ...safeEmp } = emp;
-      const token = await mintStaffToken(emp, permList, true);
-      return respond({ employee: safeEmp, isAdmin: true, permissions: permList, token });
+      const token = await mintStaffToken(emp, permList, true, resortId);
+      return respond({ employee: safeEmp, isAdmin: true, permissions: permList, resort_id: resortId, token });
     }
 
     if (action === 'change-pin') {

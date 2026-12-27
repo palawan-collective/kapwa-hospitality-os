@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 27 December 2026  
-**Current stage:** Stage 1 RLS/security perimeter passed on the isolated test DB and applied to the local demo DB. Stage 2 multi-resort tenancy next.  
+**Current stage:** Stage 2 multi-resort tenancy and per-resort RLS passed on the isolated test DB and applied to the local demo DB (single resort). Stage 3 ledger/journal foundation next.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -52,8 +52,8 @@
 | 33 | Guest-facing interfaces | Partial | Guest portal/payments exist; ₱ hard-coded | Currency + ledger-aware display |
 | 34 | Admin/staff interfaces | Partial | Screens exist; ₱ hard-coded; permissions weak | Currency + RLS + role checks |
 | 35 | Agent responses and financial summaries | Partial | TALA/operator exist; financial summaries may hard-code ₱ | Currency-aware agent context |
-| 36 | Resort-level permissions and RLS | Partial — Stage 1 passed; Stage 2 pending | Public writes removed from financial/config/time tables; `time_entries`/`weekly_schedules` RLS enabled; four narrow guest INSERT intake policies remain. See `docs/security/STAGE1-RLS-EVIDENCE.md`. Tenancy/resort scoping and role refinement remain. | Stage 2 tenancy + per-resort RLS |
-| 37 | Multi-resort support | Not started | Single-tenant schema; no `resort_id` on many tables | Tenancy design + migration |
+| 36 | Resort-level permissions and RLS | Partial — Stage 1 passed; Stage 2 tenancy + per-resort RLS passed on test/demo | Stage 2 added `resort_id` to 62 tenant tables, `resorts`/`resort_members`, backfill, trigger stamping, per-resort policies, and admin-only config updates. Stage1 suite still passes. See `docs/security/STAGE2-TENANCY-EVIDENCE.md`. | Stage 3 ledger + role refinement |
+| 37 | Multi-resort support | Partial — Stage 2 implemented on test/demo | `resorts`/`resort_members`; 62 tenant tables scoped and backfilled (0 nulls); 0 tenant tables with RLS off; 292 policies. Multi-resort demo install and app active-resort selector remain. | Stage 3 + app selector/Edge deploy |
 | 38 | Audit trail and history | Partial | Audit logs/room transactions exist; not a complete financial audit trail | Append-only financial event log |
 | 39 | Historical records preservation | Not started/risk | No currency/ledger history; risk of relabeling | Migration plan + immutability |
 | 40 | Testing/acceptance for every financial flow | Partial — Stage 1 security tests pass; full financial flows remain | `supabase/tests/stage1_rls_test.sql` passes (exit 0); live API evidence: anon writes denied, Maria allowed, guest intake INSERT allowed, guest UPDATE denied. See `docs/security/STAGE1-RLS-EVIDENCE.md`. | Continue financial-flow and reconciliation tests |
