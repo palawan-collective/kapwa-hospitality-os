@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { Plus, Eye, EyeOff, Receipt, Search, Download, Upload, Trash2, Minus, Sun } from 'lucide-react'; import { Landmark } from 'lucide-react';
+import { Plus, Eye, EyeOff, Receipt, Search, Download, Upload, Trash2, Minus, Sun, Cpu, FlaskConical } from 'lucide-react'; import { Landmark } from 'lucide-react';
 import StaffNavBar from '@/components/StaffNavBar';
 import MenuBulkImportModal from '@/components/admin/MenuBulkImportModal';
 import ResortProfileForm from '@/components/admin/ResortProfileForm';
@@ -546,8 +546,26 @@ const AdminPage = () => {
               className="font-display text-xs tracking-wider gap-2"
             >
               <Landmark className="w-4 h-4" />
-              Financial Console
-            </Button>
+                            Financial Console
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => navigate('/admin/agents')}
+                            className="font-display text-xs tracking-wider gap-2"
+                          >
+                            <Cpu className="w-4 h-4" />
+                                          Agent Control Centre
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() => navigate('/admin/workflows')}
+                                          className="font-display text-xs tracking-wider gap-2"
+                                        >
+                                          <FlaskConical className="w-4 h-4" />
+                                          Workflow Lab
+                                        </Button>
             <Button
               size="sm"
               onClick={sendMorningBrief}

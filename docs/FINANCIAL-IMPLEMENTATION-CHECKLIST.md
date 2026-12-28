@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 28 December 2026  
-**Current stage:** Stage 10 AR/AP subledgers, bank accounts/reconciliation, cash flow and period close passed on the isolated test DB and applied to the local demo DB (single resort). Final hardening and production-readiness review remain.  
+**Current stage:** Stage 11 — shared operating core (workflows, outbox, idempotency, agent history, approvals provenance), with the two vertical workflows proven at SQL/API level and admin UI entry points. Final hardening and production-readiness review remain.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -31,8 +31,8 @@
 |---|---|---|---|---|
 | 13 | Configurable chart of accounts per resort | Partial — Stage 6 | `accounts` per resort with code/name/type/normal balance/parent/active; demo COA seeded; no admin UI | COA admin UI + mappings |
 | 14 | Standard categories: assets, liabilities, equity, revenue, expenses | Partial — Stage 6 | Account type and normal-balance checks; demo accounts cover all five categories | Validation/reporting |
-| 15 | Journal entries with double-entry bookkeeping | Partial — Stage 7 | `journal_entries` + `journal_lines`; draft posting, balance check, immutability, closed-period guard; idempotent outbox/mapping processor creates balanced drafts; no production event sources yet | Wire real booking/order/expense/payment events |
-| 16 | General ledger | Partial — Stage 8 / Stage 10 | Journal entries/lines are the GL source; automated drafts via outbox; `trial_balance`, `pnl_gl_summary`, `balance_sheet_summary` read posted entries only. Stage 10 adds AR/AP subledgers, bank accounts/reconciliations, cash flow and period close; all 10 SQL suites pass. | UI data-load test with a staff token; production deploy |
+| 15 | Journal entries with double-entry bookkeeping | Partial — Stage 7 + Stage 11 | `journal_entries` + `journal_lines`; draft posting, balance check, immutability, closed-period guard; idempotent outbox/mapping processor creates balanced drafts. Stage 11 wires `order.closed` and `payment.received` from room-service/checkout workflows; tests prove 890/1000 journals and replay safety. Booking/expense/payment sources beyond these workflows remain. | Wire remaining booking/expense/payment event sources; UI posting gate |
+| 16 | General ledger | Partial — Stage 8 / 10 / 11 | Journal entries/lines are the GL source; automated drafts via outbox; `trial_balance`, `pnl_gl_summary`, `balance_sheet_summary` read posted entries only. Stage 10 adds AR/AP subledgers, bank accounts/reconciliations, cash flow and period close. Stage 11 adds workflow/agent event tables and routes room-service/checkout events into drafts; all executed SQL suites pass. | UI data-load test with a staff token; production deploy |
 | 17 | Trial balance | Partial — Stage 8 | `trial_balance(resort, start, end)` returns account debit/credit/balance from posted journal lines; test 700/700 | Period locks/reconciliation |
 | 18 | P&L | Partial — Stage 8 | `pnl_settings` + `pnl_summary` (operational/accrual); new `pnl_gl_summary` from posted GL lines; test 500 revenue / 200 expenses / 300 net | UI adoption and mapping reconciliation |
 | 19 | Balance sheet | Partial — Stage 8 | `balance_sheet_summary` from posted GL: assets/liabilities/equity plus net profit; test difference 0 with 300 assets/300 net | Retained-earnings rollforward and full equity |
@@ -47,16 +47,36 @@
 | 28 | Payroll | Partial | Rates/time entries/payments exist; no currency/net/components/deductions | Payroll register + components |
 | 29 | Tax/VAT | Partial | VAT fields/breakdowns exist; no tax register/return | Tax ledger + register |
 | 30 | Invoices and receipts | Partial | PDF generation only; no ledger/sequence/archive | Invoice/receipt ledger |
-| 31 | Financial dashboards and charts | Partial — Stage 10 | `/admin/finance` renders overview/COA/GL/journals/approvals/payments/AR-AP/bank/periods/audit and uses `formatMoney`; build passes and the page renders. Data path is verified through REST. | Staff-token UI data-load test; production deploy |
+| 31 | Financial dashboards and charts | Partial — Stage 10 / 11 | `/admin/finance` renders overview/COA/GL/journals/approvals/payments/AR-AP/bank/periods/audit and uses `formatMoney`; build passes and the page renders. Stage 11 adds `/admin/agents` (Agent Control Centre: workflows, runs, actions, approvals, events, retry) and `/admin/workflows` (Workflow Lab: create room service, serve/pay, start checkout, complete HK/checkout). Both build and are admin-only. | Staff-token/browser data-load test; production deploy |
 | 32 | Reports and accounting exports | Partial | PDF export exists; accounting export not verified | CSV/PDF exports tied to ledger |
 | 33 | Guest-facing interfaces | Partial | Guest portal/payments exist; ₱ hard-coded | Currency + ledger-aware display |
 | 34 | Admin/staff interfaces | Partial | Screens exist; ₱ hard-coded; permissions weak | Currency + RLS + role checks |
 | 35 | Agent responses and financial summaries | Partial | TALA/operator exist; financial summaries may hard-code ₱ | Currency-aware agent context |
 | 36 | Resort-level permissions and RLS | Partial — Stage 1 passed; Stage 2 tenancy + per-resort RLS passed on test/demo | Stage 2 added `resort_id` to 62 tenant tables, `resorts`/`resort_members`, backfill, trigger stamping, per-resort policies, and admin-only config updates. Stage1 suite still passes. See `docs/security/STAGE2-TENANCY-EVIDENCE.md`. | Stage 3 ledger + role refinement |
-| 37 | Multi-resort support | Partial — Stage 2 implemented on test/demo | `resorts`/`resort_members`; 62 tenant tables scoped and backfilled (0 nulls); 0 tenant tables with RLS off; 292 policies. Multi-resort demo install and app active-resort selector remain. | Stage 3 + app selector/Edge deploy |
-| 38 | Audit trail and history | Partial — Stage 9 | `financial_audit_log` for approvals/reversals; existing audit logs/room transactions remain; not a complete event ledger | Append-only event log + UI |
+| 37 | Multi-resort support | Partial — Stage 2 implemented on test/demo | `resorts`/`resort_members`; 84 tenant tables scoped and backfilled (0 nulls); 0 tenant tables with RLS off; 345 policies. Multi-resort demo install and app active-resort selector remain. | Stage 3 + app selector/Edge deploy |
+| 38 | Audit trail and history | Partial — Stage 9 / 11 | `financial_audit_log` for approvals/reversals; Stage 11 adds `operational_events`, `agent_runs`, `agent_actions`, workflow steps and idempotency keys, with append-oriented event/outbox state and retry. Existing audit logs/room transactions remain; not every source is wired. | Wire remaining sources; browser/RLS proof |
 | 39 | Historical records preservation | Not started/risk | No currency/ledger history; risk of relabeling | Migration plan + immutability |
-| 40 | Testing/acceptance for every financial flow | Partial — Stages 1–10 SQL suites pass; full financial flows remain | All `supabase/tests/stage*_test.sql` pass (exit 0) on `kapwa_rls_test`: Stage 1 23/23, Stage 2 10/10, Stage 3 6/6, Stage 4 2/2, Stage 5 payments/refunds/tenancy, Stage 6 GL guards, Stage 7 idempotent automation, Stage 8 reports, Stage 9 approvals/audit, Stage 10 AR/AP/bank/cash-flow/period-close. `npm test` 35/35. See `docs/security/` and `docs/FINANCIAL-IMPLEMENTATION-PLAN.md`. | Continue UI data-load/E2E, backfill reconciliation, production-readiness review |
+| 40 | Testing/acceptance for every financial flow | Partial — Stages 1–4, 6–11 SQL suites pass; Stage 5 draft is not run; full financial flows remain | Executed suites on `kapwa_rls_test` exit 0: Stage 1 23/23, Stage 2 10/10, Stage 3 6/6, Stage 4 2/2, Stage 6 GL guards, Stage 7 idempotent automation, Stage 8 reports, Stage 9 approvals/audit, Stage 10 AR/AP/bank/cash-flow/period-close, Stage 11 operating core (idempotent room service/checkout, journals 890/1000, no duplicate payments/housekeeping, agent history). `npm test` 35/35. See `docs/security/` and `docs/FINANCIAL-IMPLEMENTATION-PLAN.md`. | UI data-load/E2E, backfill reconciliation, failed-event/concurrency tests, production-readiness review |
+
+---
+
+## 2A. Stage 11 — shared operating core
+
+Status: **PASS at SQL/API level** on `kapwa_rls_test`; applied to local `postgres`; admin UI entry points build.
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Canonical workflow records | PASS | `workflow_instances`, `workflow_steps`; links on orders/guest requests/housekeeping |
+| Event/outbox processing | PASS | `operational_events`, `process_operational_events`, `retry_operational_event`; journal mappings |
+| Idempotency | PASS | Unique keys/indexes; replay tests for room service, payment, checkout start, HK completion, checkout complete |
+| Agent action history | PASS | `agent_runs`, `agent_actions`; 3+ runs/actions in test |
+| Approval workflows/provenance | PARTIAL | `approval_requests` extended with workflow/agent/idempotency; queue read-only in Agent Control Centre; approve/reject/post still in financial path |
+| Two vertical workflows | PARTIAL at UI, PASS at DB/API | Room service and checkout end-to-end SQL tests; Workflow Lab admin UI; guest interface not wired |
+| No duplicate orders/payments/journals/housekeeping | PASS in tests | Replay tests; unique indexes; journal 890/1000 balanced |
+| Dashboard from real records | PARTIAL | Admin pages query real tables/RPCs; browser/staff-token data-load not verified |
+| Traceability | PASS in test | Events, agent runs/actions, workflow steps, journal drafts |
+
+Residual: guest-facing integration, approval write actions, concurrency/load, failed-event retry test, remaining booking/expense sources, and production hardening.
 
 ---
 
