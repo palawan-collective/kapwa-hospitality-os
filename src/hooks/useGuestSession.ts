@@ -6,6 +6,8 @@ export interface GuestSession {
   guest_name: string;
   booking_id: string;
   expires: number;
+  token?: string;
+  token_expires_at?: number;
 }
 
 export function getGuestSession(): GuestSession | null {

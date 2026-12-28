@@ -87,13 +87,22 @@ const ServiceBoard = ({ department }: ServiceBoardProps) => {
       const start = new Date();
       start.setHours(0, 0, 0, 0);
       const { data } = await supabase
-        .from('orders')
-        .select('*')
-        .in('status', ['New', 'Preparing', 'Ready', 'Served', 'Paid'])
-        .gte('created_at', start.toISOString())
-        .order('created_at', { ascending: true })
-        .limit(300);
-      return data || [];
+              .from('orders')
+              .select('*')
+              .in('status', ['New', 'Preparing', 'Ready', 'Served', 'Paid', 'pending', 'preparing', 'ready', 'served', 'paid', 'closed'])
+              .gte('created_at', start.toISOString())
+              .order('created_at', { ascending: true })
+              .limit(300);
+            // Normalise legacy/lowercase status values for the board's actions and labels.
+            return (data || []).map((o: any) => {
+              const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+              return {
+                ...o,
+                status: cap(o.status),
+                kitchen_status: cap(o.kitchen_status),
+                bar_status: cap(o.bar_status),
+              };
+            });
     },
     refetchInterval: 5000,
   });
@@ -195,26 +204,43 @@ const ServiceBoard = ({ department }: ServiceBoardProps) => {
         updateData.status = 'Ready';
       }
     } else if (action === 'mark-served') {
-      updateData.status = 'Served';
-    }
+          const { error } = await supabase.rpc('update_service_order', {
+            p_order: orderId,
+            p_status: 'served',
+            p_actor: localStorage.getItem('emp_name') || 'Staff',
+            p_idempotency_key: `${orderId}:served`,
+          });
+          if (error) throw error;
+          qc.invalidateQueries({ queryKey: ['service-orders'] });
+          toast.success('Order served');
+          return;
+        } else if (action === 'mark-paid') {
+          const { error } = await supabase.rpc('update_service_order', {
+            p_order: orderId,
+            p_status: 'paid',
+            p_payment_method: 'Cash',
+            p_payment_amount: order.total,
+            p_actor: localStorage.getItem('emp_name') || 'Staff',
+            p_idempotency_key: `${orderId}:paid`,
+          });
+          if (error) throw error;
+          qc.invalidateQueries({ queryKey: ['service-orders'] });
+          toast.success('Order paid and recorded');
+          return;
+        }
 
-    // Telegram notification when order becomes Ready
-    if (updateData.status === 'Ready') {
-      import('@/lib/telegram').then(({ notifyTelegram }) => {
-        const items = ((order.items as any[]) || []).map((i: any) => i.name || i.item_name).join(', ');
-        notifyTelegram('reception,managers,waitstaff', `✅ Order Ready\n${order.guest_name || 'Guest'} - ${items} is ready for delivery`);
-      });
-    }
+        // Telegram notification when order becomes Ready
+        if (updateData.status === 'Ready') {
+          import('@/lib/telegram').then(({ notifyTelegram }) => {
+            const items = ((order.items as any[]) || []).map((i: any) => i.name || i.item_name).join(', ');
+            notifyTelegram('reception,managers,waitstaff', `✅ Order Ready\n${order.guest_name || 'Guest'} - ${items} is ready for delivery`);
+          });
+        }
 
-    if (action === 'mark-paid') {
-      updateData.status = 'Paid';
-      updateData.closed_at = new Date().toISOString();
-    }
-
-    await supabase.from('orders').update(updateData).eq('id', orderId);
-    qc.invalidateQueries({ queryKey: ['service-orders'] });
-    toast.success('Order updated');
-  };
+        await supabase.from('orders').update(updateData).eq('id', orderId);
+        qc.invalidateQueries({ queryKey: ['service-orders'] });
+        toast.success('Order updated');
+      };
 
   const totalActive = columns.New.length + columns.Preparing.length + columns.Ready.length + columns['Bill Out'].length;
   const KANBAN_COLS = department === 'reception' ? KANBAN_COLS_RECEPTION : KANBAN_COLS_DEFAULT;

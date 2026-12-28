@@ -25,6 +25,8 @@ interface GuestPortalSession {
   guest_name: string;
   check_out: string;
   expires: number;
+  token: string;
+  token_expires_at: number;
 }
 
 const getPortalSession = (): GuestPortalSession | null => {
@@ -59,80 +61,44 @@ const GuestPortal = () => {
   });
 
   const handleLogin = async () => {
-    if (!roomName || !lastName.trim()) return;
-    setLoading(true);
-    try {
-      const unit = allUnits.find(u => u.unit_name === roomName);
-      if (!unit) { toast.error('Room not found'); setLoading(false); return; }
+      if (!roomName || !lastName.trim()) return;
+      setLoading(true);
+      try {
+        const { data, error } = await supabase.rpc('guest_create_session', {
+          p_room_name: roomName,
+          p_last_name: lastName.trim(),
+        });
+        if (error) throw error;
+        if (!data) throw new Error('No session returned');
 
-      const { data: opsUnit } = await supabase.from('resort_ops_units').select('id').ilike('name', roomName.trim()).maybeSingle();
-      if (!opsUnit) { toast.error('Room not found'); setLoading(false); return; }
-
-      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
-      const { data: bookings } = await supabase
-        .from('resort_ops_bookings')
-        .select('id, check_in, check_out, guest_login_count, resort_ops_guests(full_name)')
-        .eq('unit_id', opsUnit.id)
-        .lte('check_in', today)
-        .gte('check_out', today);
-
-      if (!bookings || bookings.length === 0) { toast.error('No active booking found for this room'); setLoading(false); return; }
-
-      const enteredLast = lastName.trim().toLowerCase();
-      const booking = bookings.find((b: any) => {
-        const fullName = b.resort_ops_guests?.full_name || '';
-        const bLast = fullName.split(' ').pop()?.toLowerCase() || '';
-        return bLast === enteredLast;
-      });
-
-      if (!booking) {
-        toast.error('Last name does not match our records');
-        setLoading(false);
-        return;
-      }
-      const guestName = (booking as any).resort_ops_guests?.full_name || '';
-
-      await (supabase.from('resort_ops_bookings') as any).update({
-        last_guest_login: new Date().toISOString(),
-        guest_login_count: (booking as any).guest_login_count ? (booking as any).guest_login_count + 1 : 1,
-      }).eq('id', booking.id);
-
-      const portalSession: GuestPortalSession = {
-        booking_id: booking.id,
-        room_id: unit.id,
-        room_name: unit.unit_name,
-        guest_name: guestName,
-        check_out: booking.check_out,
-        expires: new Date(booking.check_out + 'T23:59:59').getTime(),
-      };
-      sessionStorage.setItem(GUEST_PORTAL_KEY, JSON.stringify(portalSession));
-      setSession(portalSession);
-      toast.success(`Welcome, ${guestName.split(' ')[0]}!`);
-    } catch { toast.error('Login failed'); }
-    setLoading(false);
-  };
-
-  /** Temporary build-time bypass: opens the portal with a demo stay, no booking needed. */
-  const devEnterPortal = () => {
-    const unit = allUnits[0];
-    const portalSession: GuestPortalSession = {
-      booking_id: 'dev-booking',
-      room_id: unit?.id || 'dev-room',
-      room_name: unit?.unit_name || 'Demo Room',
-      guest_name: 'Demo Guest',
-      check_out: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10),
-      expires: Date.now() + 8 * 60 * 60 * 1000,
-    };
-    sessionStorage.setItem(GUEST_PORTAL_KEY, JSON.stringify(portalSession));
-    setGuestSession({
-      booking_id: portalSession.booking_id,
-      room_id: portalSession.room_id,
-      room_name: portalSession.room_name,
-      guest_name: portalSession.guest_name,
-    });
-    setSession(portalSession);
-    toast.success('Dev access — demo guest');
-  };
+        const token = String(data.token);
+        const tokenExpires = new Date(data.expires_at).getTime();
+        const portalSession: GuestPortalSession = {
+          booking_id: data.booking_id,
+          room_id: data.room_id,
+          room_name: data.room_name,
+          guest_name: data.guest_name,
+          check_out: data.check_out,
+          expires: new Date(data.check_out + 'T23:59:59').getTime(),
+          token,
+          token_expires_at: tokenExpires,
+        };
+        sessionStorage.setItem(GUEST_PORTAL_KEY, JSON.stringify(portalSession));
+        setGuestSession({
+          room_id: portalSession.room_id,
+          room_name: portalSession.room_name,
+          guest_name: portalSession.guest_name,
+          booking_id: portalSession.booking_id,
+          token,
+          token_expires_at: tokenExpires,
+        });
+        setSession(portalSession);
+        toast.success(`Welcome, ${data.guest_name.split(' ')[0]}!`);
+      } catch (error: any) {
+              toast.error(`Login failed: ${error?.message || 'unknown'}`);
+            }
+            setLoading(false);
+          };
 
   const logout = () => {
     sessionStorage.removeItem(GUEST_PORTAL_KEY);
@@ -192,13 +158,7 @@ const GuestPortal = () => {
             {loading ? 'Verifying...' : 'Enter Portal'}
           </Button>
           <button onClick={() => navigate('/')} className="w-full font-body text-xs text-muted-foreground hover:text-foreground py-2 transition-colors">Back to Home</button>
-          <div className="rounded-xl border border-dashed border-gold/30 p-3 space-y-2">
-            <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground text-center">Dev mode · temporary</p>
-            <Button variant="secondary" onClick={devEnterPortal} className="w-full font-body text-xs">
-              Skip login — enter as demo guest
-            </Button>
-          </div>
-        </div>
+                  </div>
       </div>
     );
   }
@@ -353,7 +313,14 @@ const GuestPortal = () => {
                   label="Order Food"
                   subtitle="Browse our menu and order to your room"
                   onClick={() => {
-                    setGuestSession({ room_id: session.room_id, room_name: session.room_name, guest_name: session.guest_name, booking_id: session.booking_id });
+                    setGuestSession({
+                      room_id: session.room_id,
+                      room_name: session.room_name,
+                      guest_name: session.guest_name,
+                      booking_id: session.booking_id,
+                      token: session.token,
+                      token_expires_at: session.token_expires_at,
+                    });
                     navigate('/menu?mode=guest-order&dept=kitchen');
                   }}
                 />
@@ -362,7 +329,14 @@ const GuestPortal = () => {
                   label="Order Drinks"
                   subtitle="Cocktails, coffee, fresh juices & more"
                   onClick={() => {
-                    setGuestSession({ room_id: session.room_id, room_name: session.room_name, guest_name: session.guest_name, booking_id: session.booking_id });
+                    setGuestSession({
+                      room_id: session.room_id,
+                      room_name: session.room_name,
+                      guest_name: session.guest_name,
+                      booking_id: session.booking_id,
+                      token: session.token,
+                      token_expires_at: session.token_expires_at,
+                    });
                     navigate('/menu?mode=guest-order&dept=bar');
                   }}
                 />
@@ -576,14 +550,13 @@ const MessageReceptionView = ({ session, qc, onDone }: { session: GuestPortalSes
   const send = async () => {
     if (!message.trim()) return;
     setSubmitting(true);
-    await supabase.from('guest_requests').insert({
-      booking_id: session.booking_id,
-      room_id: session.room_id,
-      guest_name: session.guest_name,
-      request_type: 'Message',
-      details: message.trim(),
-      status: 'pending',
-    });
+    const { data, error } = await supabase.rpc('guest_create_request', {
+          p_token: session.token,
+          p_request_type: 'Message',
+          p_details: message.trim(),
+        });
+        if (error) throw error;
+        if (!data?.request_id) throw new Error('Request was not created');
     import('@/lib/telegram').then(({ notifyTelegram }) => {
       notifyTelegram('reception,managers', `🛎️ Guest Request\n${session.guest_name}\nMessage: ${message.trim()}`);
     });
@@ -932,15 +905,14 @@ const RequestView = ({ session, qc }: { session: GuestPortalSession; qc: any }) 
   const submit = async () => {
     if (!type || !details.trim()) return;
     setSubmitting(true);
-    await supabase.from('guest_requests').insert({
-      booking_id: session.booking_id,
-      room_id: session.room_id,
-      guest_name: session.guest_name,
-      request_type: type,
-      details: details.trim(),
-      status: 'pending',
-    });
-    import('@/lib/telegram').then(({ notifyTelegram }) => {
+    const { data, error } = await supabase.rpc('guest_create_request', {
+          p_token: session.token,
+          p_request_type: type,
+          p_details: details.trim(),
+        });
+        if (error) throw error;
+        if (!data?.request_id) throw new Error('Request was not created');
+        import('@/lib/telegram').then(({ notifyTelegram }) => {
       notifyTelegram('reception,managers', `🛎️ Guest Request\n${session.guest_name}\n${type}: ${details.trim()}`);
     });
     qc.invalidateQueries({ queryKey: ['guest-requests-admin'] });
@@ -1052,56 +1024,16 @@ const DEPT_STATUS_LABELS: Record<string, string> = {
 };
 
 const OrdersView = ({ session }: { session: GuestPortalSession }) => {
-  const qc = useQueryClient();
-
   const { data: orders = [] } = useQuery({
-    queryKey: ['guest-orders', session.room_id, session.room_name],
-    queryFn: async () => {
-      // Primary: orders linked by room_id
-      const { data: byRoom } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('room_id', session.room_id)
-        .order('created_at', { ascending: false });
-      // Fallback: orders where room_id is null but location_detail matches room name
-      const { data: byLocation } = await supabase
-        .from('orders')
-        .select('*')
-        .is('room_id', null)
-        .eq('location_detail', session.room_name)
-        .order('created_at', { ascending: false });
-      // Merge and deduplicate
-      const map = new Map<string, any>();
-      for (const o of [...(byRoom || []), ...(byLocation || [])]) map.set(o.id, o);
-      return Array.from(map.values()).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-    },
-  });
-
-  useEffect(() => {
-    const channel = supabase
-      .channel('guest-order-updates')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'orders',
-        filter: `room_id=eq.${session.room_id}`,
-      }, () => {
-        qc.invalidateQueries({ queryKey: ['guest-orders', session.room_id, session.room_name] });
-      })
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'orders',
-      }, (payload: any) => {
-        // Also catch orders matching by location_detail (no room_id set)
-        if (payload.new?.location_detail === session.room_name && !payload.new?.room_id) {
-          qc.invalidateQueries({ queryKey: ['guest-orders', session.room_id, session.room_name] });
-        }
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  }, [session.room_id, session.room_name, qc]);
+      queryKey: ['guest-orders', session.room_id, session.room_name],
+      queryFn: async () => {
+        if (!session.token) return [];
+        const { data, error } = await supabase.rpc('guest_get_orders', { p_token: session.token });
+        if (error) throw error;
+        return data || [];
+      },
+      refetchInterval: 10000,
+    });
 
   return (
     <div className="space-y-4">
@@ -1200,7 +1132,6 @@ const REQUEST_STATUS_MAP: Record<string, { label: string; color: string }> = {
 };
 
 const RequestsTrackerView = ({ session }: { session: GuestPortalSession }) => {
-  const qc = useQueryClient();
 
   const { data: tours = [] } = useQuery({
     queryKey: ['guest-my-tours', session.booking_id],
@@ -1217,30 +1148,12 @@ const RequestsTrackerView = ({ session }: { session: GuestPortalSession }) => {
   const { data: requests = [] } = useQuery({
     queryKey: ['guest-my-requests', session.booking_id],
     queryFn: async () => {
-      const { data } = await supabase
-        .from('guest_requests')
-        .select('*')
-        .eq('booking_id', session.booking_id)
-        .order('created_at', { ascending: false });
+      if (!session.token) return [];
+      const { data, error } = await supabase.rpc('guest_get_requests', { p_token: session.token });
+      if (error) throw error;
       return data || [];
     },
   });
-
-  // Realtime subscriptions
-  useEffect(() => {
-    const channel = supabase
-      .channel('guest-requests-realtime')
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'guest_tours',
-        filter: `booking_id=eq.${session.booking_id}`,
-      }, () => { qc.invalidateQueries({ queryKey: ['guest-my-tours', session.booking_id] }); })
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'guest_requests',
-        filter: `booking_id=eq.${session.booking_id}`,
-      }, () => { qc.invalidateQueries({ queryKey: ['guest-my-requests', session.booking_id] }); })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [session.booking_id, qc]);
 
   const hasAny = tours.length > 0 || requests.length > 0;
 

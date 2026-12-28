@@ -175,114 +175,97 @@ const CheckoutModal = ({ open, onOpenChange, unitId, unitName, guestName, bookin
   const checklistPassed = allOrdersServed && allToursCompleted && allRequestsCompleted;
 
   const handleCheckout = async () => {
-    setSubmitting(true);
-    try {
-      const finalAmount = parseFloat(paymentAmount) || 0;
-      if (finalAmount > 0 && paymentMethod) {
-        await (supabase.from('room_transactions' as any) as any).insert({
-          unit_id: unitId,
-          unit_name: unitName,
-          guest_name: guestName,
-          booking_id: bookingId,
-          transaction_type: 'payment',
-          amount: -finalAmount,
-          tax_amount: 0,
-          service_charge_amount: 0,
-          total_amount: -finalAmount,
-          payment_method: paymentMethod,
-          staff_name: localStorage.getItem('emp_name') || 'Staff',
-          notes: 'Final checkout payment',
+      setSubmitting(true);
+      try {
+        const finalAmount = parseFloat(paymentAmount) || 0;
+        const idemKey = `checkout:${bookingId}:${Date.now()}`;
+        const hkEmployee = hkEmployees.find((e: any) => e.id === selectedHousekeeper);
+
+        // 1. Create/reuse the housekeeping task and move the room to cleaning.
+        const start = await supabase.rpc('checkout_workflow_start', {
+          p_resort: booking.resort_id,
+          p_booking_id: bookingId,
+          p_unit_id: unitId,
+          p_housekeeper_id: selectedHousekeeper || null,
+          p_idempotency_key: idemKey,
+          p_notes: 'Guest checkout',
         });
-      }
+        if (start.error) throw start.error;
+        const workflowId = start.data?.workflow_id;
+        const hkOrderId = start.data?.housekeeping_order_id;
 
-      // Batch-settle ALL unpaid room orders
-      if (unpaidOrders.length > 0) {
-        const orderIds = unpaidOrders.map((o: any) => o.id);
-        await supabase.from('orders')
-          .update({ status: 'Paid', closed_at: new Date().toISOString() })
-          .in('id', orderIds);
-      }
+        // 2. Clean, then inspect. A room is only ready after inspection.
+        if (hkOrderId) {
+          const clean = await supabase.rpc('housekeeping_complete', {
+            p_housekeeping_order: hkOrderId,
+            p_employee_id: selectedHousekeeper || '',
+            p_employee_name: hkEmployee ? (hkEmployee.display_name || hkEmployee.name) : 'Housekeeping',
+            p_cleaning_notes: 'Guest checkout cleaning',
+            p_idempotency_key: `${idemKey}:clean`,
+          });
+          if (clean.error) throw clean.error;
 
-      if (bookingId) {
-        const today = new Date().toISOString().split('T')[0];
-        await supabase.from('resort_ops_bookings').update({
-          check_out: today,
-          checked_out_at: new Date().toISOString(),
-        } as any).eq('id', bookingId);
-      }
+          const inspect = await supabase.rpc('inspect_housekeeping', {
+            p_housekeeping_order: hkOrderId,
+            p_employee_id: selectedHousekeeper || '',
+            p_employee_name: hkEmployee ? (hkEmployee.display_name || hkEmployee.name) : 'Housekeeping',
+            p_notes: 'Post-checkout inspection passed',
+            p_idempotency_key: `${idemKey}:inspect`,
+          });
+          if (inspect.error) throw inspect.error;
+        }
 
-      await supabase.from('units').update({ status: 'to_clean' } as any).eq('id', unitId);
-
-      // Telegram notification
-      import('@/lib/telegram').then(({ notifyTelegram }) => {
-        notifyTelegram('reception,managers', `🚪 Check-out\n${guestName || 'Guest'} - ${unitName}`);
-      });
-
-      // Transition existing HK order to 'cleaning' (post-checkout phase)
-      const hkEmployee = hkEmployees.find((e: any) => e.id === selectedHousekeeper);
-
-      if (hkOrder?.id) {
-        await (supabase.from('housekeeping_orders' as any) as any).update({
-          status: 'cleaning',
-          assigned_to: selectedHousekeeper || hkOrder.assigned_to || null,
-          accepted_by: selectedHousekeeper || hkOrder.accepted_by || null,
-          accepted_by_name: hkEmployee ? (hkEmployee.display_name || hkEmployee.name) : (hkOrder.accepted_by_name || ''),
-          accepted_at: selectedHousekeeper ? new Date().toISOString() : (hkOrder.accepted_at || null),
-        }).eq('id', hkOrder.id);
-      } else {
-        // Fallback: create new cleaning order
-        await (supabase.from('housekeeping_orders' as any) as any).insert({
-          unit_name: unitName,
-          room_type_id: roomTypeId || null,
-          status: 'cleaning',
-          assigned_to: selectedHousekeeper || null,
-          accepted_by: selectedHousekeeper || null,
-          accepted_by_name: hkEmployee ? (hkEmployee.display_name || hkEmployee.name) : '',
-          accepted_at: selectedHousekeeper ? new Date().toISOString() : null,
+        // 3. Record the final payment, close the booking, and complete the workflow.
+        const complete = await supabase.rpc('checkout_complete', {
+          p_booking_id: bookingId,
+          p_unit_id: unitId,
+          p_final_payment: finalAmount,
+          p_payment_method: paymentMethod || 'Cash',
+          p_employee: localStorage.getItem('emp_name') || 'Reception',
+          p_idempotency_key: idemKey,
+          p_workflow_id: workflowId || null,
         });
-      }
+        if (complete.error) throw complete.error;
 
-      // Send WhatsApp notification to assigned housekeeper
-      if (hkEmployee && hkEmployee.whatsapp_number) {
-        const staffName = localStorage.getItem('emp_name') || 'Reception';
-        const msg = `🧹 *Room ${unitName} needs cleaning*\n\nGuest "${guestName || 'Guest'}" has checked out.\nAssigned to you by ${staffName}.\n\nPlease start when ready.`;
-        openWhatsApp(hkEmployee.whatsapp_number, msg);
-      }
+        // Telegram notification
+        import('@/lib/telegram').then(({ notifyTelegram }) => {
+          notifyTelegram('reception,managers', `🚪 Check-out\n${guestName || 'Guest'} - ${unitName}`);
+        });
 
-      // Cancel any pending guest requests & tours for this booking
-      if (bookingId) {
-        await (supabase.from('guest_requests' as any) as any)
-          .update({ status: 'cancelled' })
-          .eq('booking_id', bookingId)
-          .eq('status', 'pending');
-        await (supabase.from('guest_tours' as any) as any)
-          .update({ status: 'cancelled' })
-          .eq('booking_id', bookingId)
-          .eq('status', 'pending');
-      }
+        // Cancel any pending guest requests & tours for this booking
+        if (bookingId) {
+          await (supabase.from('guest_requests' as any) as any)
+            .update({ status: 'cancelled' })
+            .eq('booking_id', bookingId)
+            .eq('status', 'pending');
+          await (supabase.from('guest_tours' as any) as any)
+            .update({ status: 'cancelled' })
+            .eq('booking_id', bookingId)
+            .eq('status', 'pending');
+        }
 
-      await logAudit('updated', 'units', unitId, `Checkout completed for ${guestName || 'Guest'} in ${unitName}${hkEmployee ? ` — assigned to ${hkEmployee.display_name || hkEmployee.name}` : ''}`);
+        await logAudit('updated', 'units', unitId, `Checkout completed for ${guestName || 'Guest'} in ${unitName}${hkEmployee ? ` — assigned to ${hkEmployee.display_name || hkEmployee.name}` : ''}`);
 
-      qc.invalidateQueries({ queryKey: ['room-transactions', unitId] });
-      qc.invalidateQueries({ queryKey: ['billing-room-orders'] });
-      qc.invalidateQueries({ queryKey: ['service-orders'] });
-      qc.invalidateQueries({ queryKey: ['rooms-bookings'] });
-      qc.invalidateQueries({ queryKey: ['rooms-units'] });
-      qc.invalidateQueries({ queryKey: ['morning-briefing'] });
-      qc.invalidateQueries({ queryKey: ['housekeeping-orders'] });
-      qc.invalidateQueries({ queryKey: ['housekeeping-orders-all'] });
-      qc.invalidateQueries({ queryKey: ['all-requests-experiences'] });
-      qc.invalidateQueries({ queryKey: ['all-tours-experiences'] });
-      qc.invalidateQueries({ queryKey: ['tour-bookings-experiences'] });
-      qc.invalidateQueries({ queryKey: ['reception-guest-requests'] });
-      qc.invalidateQueries({ queryKey: ['reception-tour-bookings'] });
-      qc.invalidateQueries({ queryKey: ['reception-tours-today'] });
-      qc.invalidateQueries({ queryKey: ['occupied-guests'] });
-      toast.success(`Checkout complete${hkEmployee ? ` — ${hkEmployee.display_name || hkEmployee.name} notified` : ''}`);
-      onOpenChange(false);
-    } catch {
-      toast.error('Checkout failed');
-    } finally {
+        qc.invalidateQueries({ queryKey: ['room-transactions', unitId] });
+        qc.invalidateQueries({ queryKey: ['billing-room-orders'] });
+        qc.invalidateQueries({ queryKey: ['service-orders'] });
+        qc.invalidateQueries({ queryKey: ['rooms-bookings'] });
+        qc.invalidateQueries({ queryKey: ['rooms-units'] });
+        qc.invalidateQueries({ queryKey: ['morning-briefing'] });
+        qc.invalidateQueries({ queryKey: ['housekeeping-orders'] });
+        qc.invalidateQueries({ queryKey: ['housekeeping-orders-all'] });
+        qc.invalidateQueries({ queryKey: ['all-requests-experiences'] });
+        qc.invalidateQueries({ queryKey: ['all-tours-experiences'] });
+        qc.invalidateQueries({ queryKey: ['tour-bookings-experiences'] });
+        qc.invalidateQueries({ queryKey: ['reception-guest-requests'] });
+        qc.invalidateQueries({ queryKey: ['reception-tour-bookings'] });
+        qc.invalidateQueries({ queryKey: ['reception-tours-today'] });
+        qc.invalidateQueries({ queryKey: ['occupied-guests'] });
+        toast.success(`Checkout complete${hkEmployee ? ` — ${hkEmployee.display_name || hkEmployee.name}` : ''}`);
+        onOpenChange(false);
+    } catch (error: any) {
+          toast.error(`Checkout failed: ${error?.message || 'unknown'}`);
+        } finally {
       setSubmitting(false);
     }
   };

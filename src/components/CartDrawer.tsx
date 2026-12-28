@@ -216,8 +216,29 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
     }
 
     setSubmitting(true);
-    try {
-      const { data: existingTabs } = await supabase
+        try {
+          if (isGuestOrder && guestSession?.token) {
+            const guestItems = cart.items.map(i => ({
+              id: i.id,
+              name: i.name,
+              qty: i.quantity,
+              price: i.price,
+              department: i.department || 'kitchen',
+            }));
+            const { data, error } = await supabase.rpc('guest_room_service_request', {
+              p_token: guestSession.token,
+              p_items: guestItems,
+              p_idempotency_key: `guest:${guestSession.booking_id}:${crypto.randomUUID()}`,
+            });
+            if (error) throw error;
+            if (!data?.order_id) throw new Error('Order was not created');
+            toast.success(`Order sent to kitchen — ${data.total ?? ''} ${data.currency || ''}`);
+            cart.clearCart();
+            setSubmitted(true);
+            return;
+          }
+
+          const { data: existingTabs } = await supabase
         .from('tabs')
         .select('*')
         .eq('location_type', selectedOrderType)
@@ -377,9 +398,9 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
         const url = buildWhatsAppUrl(kitchenPhone, msg);
         window.open(url, '_blank');
       }
-    } catch {
-      toast.error('Failed to place order');
-    } finally {
+    } catch (error: any) {
+          toast.error(`Failed to place order: ${error?.message || 'unknown'}`);
+        } finally {
       setSubmitting(false);
     }
   };

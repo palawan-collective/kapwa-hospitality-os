@@ -750,6 +750,7 @@ declare
   v_unit public.units%rowtype;
   v_workflow uuid;
   v_run uuid;
+  v_status text;
 begin
   if p_idempotency_key is not null and btrim(p_idempotency_key) <> '' then
     select id into v_workflow
@@ -791,7 +792,10 @@ begin
   limit 1;
 
   if v_unit.id is not null then
-    update public.units set status = 'ready' where id = v_unit.id;
+    -- Cleaning alone does not make a room available for the next guest.
+    -- Only inspection clears it (inspect_housekeeping).
+    update public.units set status = 'to_clean' where id = v_unit.id and status in ('ready','occupied');
+    select status into v_status from public.units where id = v_unit.id;
   end if;
 
   insert into public.operational_events (
@@ -845,6 +849,127 @@ begin
     'housekeeping_order_id', v_hk.id,
     'workflow_id', v_workflow,
     'unit_id', v_unit.id,
+    'unit_status', coalesce(v_status, 'ready'),
+    'idempotent_replay', false
+  );
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Housekeeping inspection -> room ready
+-- ---------------------------------------------------------------------------
+
+create or replace function public.inspect_housekeeping(
+  p_housekeeping_order uuid,
+  p_employee_id text,
+  p_employee_name text,
+  p_notes text default null,
+  p_idempotency_key text default null
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_hk public.housekeeping_orders%rowtype;
+  v_unit public.units%rowtype;
+  v_workflow uuid;
+  v_run uuid;
+  v_status text;
+begin
+  if p_idempotency_key is not null and btrim(p_idempotency_key) <> '' then
+    select id into v_workflow
+    from public.workflow_instances
+    where payload->>'housekeeping_order_id' = p_housekeeping_order::text
+    limit 1;
+    if found then
+      return jsonb_build_object(
+        'housekeeping_order_id', p_housekeeping_order,
+        'status', (select status from public.housekeeping_orders where id = p_housekeeping_order),
+        'idempotent_replay', true
+      );
+    end if;
+  end if;
+
+  select * into v_hk from public.housekeeping_orders where id = p_housekeeping_order for update;
+  if not found then raise exception 'Housekeeping order not found'; end if;
+  if v_hk.status not in ('completed','inspection_cleared') then
+    raise exception 'Room must be cleaned before inspection';
+  end if;
+  if v_hk.status = 'inspection_cleared' then
+    return jsonb_build_object(
+      'housekeeping_order_id', v_hk.id,
+      'status', v_hk.status,
+      'idempotent_replay', true
+    );
+  end if;
+
+  update public.housekeeping_orders
+  set
+    status = 'inspection_cleared',
+    inspection_completed_at = now(),
+    inspection_by_name = p_employee_name
+  where id = p_housekeeping_order
+  returning * into v_hk;
+
+  select * into v_unit from public.units
+  where unit_name = v_hk.unit_name and resort_id = v_hk.resort_id
+  limit 1;
+
+  if v_unit.id is not null then
+    update public.units set status = 'ready' where id = v_unit.id;
+  end if;
+
+  insert into public.operational_events (
+    resort_id, event_type, aggregate_type, aggregate_id, payload, idempotency_key
+  ) values (
+    v_hk.resort_id, 'housekeeping.inspected', 'housekeeping_order', v_hk.id,
+    jsonb_build_object(
+      'housekeeping_order_id', v_hk.id,
+      'unit_name', v_hk.unit_name,
+      'booking_id', v_hk.booking_id,
+      'workflow_id', v_hk.workflow_id,
+      'employee_id', p_employee_id,
+      'employee_name', p_employee_name,
+      'notes', p_notes
+    ),
+    coalesce(p_idempotency_key, v_hk.id::text || ':inspected')
+  );
+
+  v_workflow := v_hk.workflow_id;
+  if v_workflow is not null then
+    update public.workflow_instances
+    set status = 'completed', current_step = null, completed_at = now(), updated_at = now()
+    where id = v_workflow;
+    update public.workflow_steps
+    set status = 'completed', completed_at = now(), output = coalesce(output, '{}'::jsonb) || jsonb_build_object('inspection_cleared', true)
+    where workflow_id = v_workflow and step_key = 'create_housekeeping_task';
+  end if;
+
+  insert into public.agent_runs (
+    resort_id, agent_name, trigger_type, status, idempotency_key, input, output
+  ) values (
+    v_hk.resort_id, 'housekeeping', 'manual', 'completed',
+    coalesce(p_idempotency_key, v_hk.id::text || ':inspect-run'),
+    jsonb_build_object('housekeeping_order_id', p_housekeeping_order, 'employee_id', p_employee_id),
+    jsonb_build_object('unit_id', v_unit.id, 'unit_status', 'ready')
+  ) returning id into v_run;
+
+  insert into public.agent_actions (
+    run_id, action_no, tool_name, action_type, target_type, target_id, status, payload, result
+  ) values (
+    v_run, 1, 'inspect_housekeeping', 'update', 'housekeeping_order', p_housekeeping_order, 'executed',
+    jsonb_build_object('employee_id', p_employee_id, 'notes', p_notes),
+    jsonb_build_object('unit_status', 'ready', 'workflow_id', v_hk.workflow_id)
+  );
+
+  perform public.process_operational_events(v_hk.resort_id, 10);
+
+  return jsonb_build_object(
+    'housekeeping_order_id', v_hk.id,
+    'workflow_id', v_hk.workflow_id,
+    'unit_id', v_unit.id,
     'unit_status', 'ready',
     'idempotent_replay', false
   );
@@ -881,12 +1006,16 @@ begin
     raise exception 'Idempotency key is required';
   end if;
 
+  select * into v_booking from public.resort_ops_bookings where id = p_booking_id;
+  if not found then raise exception 'Booking not found'; end if;
+
   select id into v_workflow
   from public.workflow_instances
-  where resort_id = (select resort_id from public.resort_ops_bookings where id = p_booking_id)
+  where resort_id = v_booking.resort_id
     and idempotency_key = p_idempotency_key;
 
-  if found then
+  if found and v_booking.checked_out_at is not null
+     and (select status from public.workflow_instances where id = v_workflow) = 'completed' then
     return jsonb_build_object(
       'workflow_id', v_workflow,
       'status', (select status from public.workflow_instances where id = v_workflow),
@@ -894,16 +1023,14 @@ begin
     );
   end if;
 
-  select * into v_booking from public.resort_ops_bookings where id = p_booking_id;
-  if not found then raise exception 'Booking not found'; end if;
-
   if p_workflow_id is not null then
     select id into v_workflow
     from public.workflow_instances
     where id = p_workflow_id
       and resort_id = v_booking.resort_id;
 
-    if found and v_booking.checked_out_at is not null then
+    if found and v_booking.checked_out_at is not null
+       and (select status from public.workflow_instances where id = p_workflow_id) = 'completed' then
       return jsonb_build_object(
         'workflow_id', v_workflow,
         'status', (select status from public.workflow_instances where id = v_workflow),
@@ -939,10 +1066,6 @@ begin
   set check_out = current_date, checked_out_at = now()
   where id = p_booking_id;
 
-  update public.units
-  set status = 'to_clean'
-  where id = p_unit_id and resort_id = v_booking.resort_id;
-
   if v_workflow is not null then
     update public.workflow_instances
     set status = 'completed', current_step = null, completed_at = now(), updated_at = now()
@@ -953,9 +1076,16 @@ begin
   from public.housekeeping_orders
   where resort_id = v_booking.resort_id
     and booking_id = p_booking_id
-    and status = 'completed'
+    and status in ('completed','inspection_cleared')
   order by created_at desc
   limit 1;
+
+  -- The room goes to cleaning unless inspection has already made it ready.
+  if v_hk.id is null or v_hk.status = 'completed' then
+    update public.units
+    set status = 'to_clean'
+    where id = p_unit_id and resort_id = v_booking.resort_id;
+  end if;
 
   insert into public.operational_events (
     resort_id, event_type, aggregate_type, aggregate_id, payload, idempotency_key
@@ -994,7 +1124,7 @@ begin
   insert into public.agent_runs (
     resort_id, agent_name, trigger_type, status, idempotency_key, input, output
   ) values (
-    v_booking.resort_id, 'reception', 'manual', 'completed', p_idempotency_key || ':run',
+    v_booking.resort_id, 'reception', 'manual', 'completed', p_idempotency_key || ':complete-run',
     jsonb_build_object('booking_id', p_booking_id, 'unit_id', p_unit_id, 'final_payment', p_final_payment),
     jsonb_build_object('workflow_id', v_workflow, 'payment_id', v_payment)
   ) returning id into v_run;
