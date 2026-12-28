@@ -14,7 +14,7 @@
 | Branch | `demo/isla-verde-financial-audit` |
 | Local stack | Supabase local, PostgreSQL `postgres` and `kapwa_rls_test`, API at `127.0.0.1:54321` |
 | Frontend | React + TypeScript + Tailwind; Vite build passes |
-| Tests | `npm test` 35/35; SQL suites S1–S4, S6–S11 pass |
+| Tests | `npm test` 35/35; SQL suites S1–S11 and S15 pass |
 | Demo data | Isla Verde demo; one resort, five memberships, 4 bookings, 10 units |
 | Customer/production access | None by design |
 
@@ -69,6 +69,14 @@ Implemented and tested:
 
 Test evidence: journal 890.00 for a room service and 1000.00 for a checkout; no duplicate orders, payments, housekeeping tasks or journal entries on replay; agent runs/actions recorded; events processed.
 
+Stage 15 — guest conversation ownership (implemented 28 Dec 2026, commit `37972ee`):
+- `guest_conversations` + append-only `guest_conversation_events`; states `agent_handling`, `takeover_requested`, `assigned`, `human_handling`, `returned_to_agent`, `resolved`.
+- `conversation_takeover_request`, `conversation_assign`, `conversation_release`, `conversation_resolve` with idempotency keys, owner-only release/resolve, and one active staff owner per booking.
+- `/reception` “Guest conversations” panel: request takeover, accept, release to TALA, resolve.
+- Browser evidence: Maria accepted and released Test Guest through takeover → assigned → human handling → released; Maria was denied releasing an Ana-owned chat; Ana was denied assigning a Maria-owned chat; a second takeover request by Maria while Ana owns it was rejected.
+- SQL evidence: `supabase/tests/stage15_conversation_ownership_test.sql` passes takeover, one active owner, idempotency, permission, release and resolve, with rollback.
+- `guest-chat` now refuses to generate a model reply when the booking has a staff owner (`assigned`/`human_handling`) and returns a handoff message. The RPC gate returns `false` while owned and `true` after release. The local edge runtime was not running, so the full edge-function reply path was not exercised in the browser at the time of this update.
+
 UI:
 
 - `/admin/agents` — Agent Control Centre: workflows, runs, actions, approvals, events, retry, and admin approve/reject actions.
@@ -82,7 +90,7 @@ UI:
 | Workflow | Database/API | SQL proof | UI | Status |
 |---|---|---|---|---|
 | Guest room service → delivery → POS → accounting → dashboard | Implemented | Pass: total 890, payment 1, journal 890, replay safe | Workflow Lab (staff/admin) | Core proven; guest-facing trigger not wired |
-| Guest checkout → housekeeping → inspection/readiness → reception → payment → accounting | Implemented | Pass: one HK task, unit ready, checkout payment 1000, replay safe | Workflow Lab (staff/admin) | Core proven; guest checkout screen not wired |
+| Guest checkout → housekeeping → inspection/readiness → reception → payment → accounting | Implemented | Pass: one HK task, unit ready, checkout payment 1000, replay safe | Workflow Lab (staff/admin) **and browser Reception**: B-201 checked out with ₱2,800 late-check-out payment; one posted payment, one balanced journal, HK completed, unit ready; double-click created one payment/HK/workflow | Core proven in browser |
 
 The acceptance standard is a complete transaction from the guest interface. The database/API path is complete; the guest interface path still needs the booking/token integration and a check-in/checkout flow that calls these functions.
 
@@ -99,10 +107,12 @@ Implemented: task/workflow history, retries, errors, pending approvals with admi
 - No merge to `main`, no production deploy, no customer Supabase connection.
 - No WhatsApp/email (no real credentials/webhooks).
 - No TALA/specialist expansion beyond the existing agents.
-- No guest-facing workflow UI yet.
+- No guest-facing workflow UI yet (the staff Reception checkout is proven in the browser).
 - No backfill, AR/AP/bank seeding, or production accounting close.
 - No final RLS matrix for storage/Edge Functions/RPC argument spoofing.
 - No performance/load test or multi-resort app selector.
+- Known test-data defect (not code): repeated checkout attempts before the idempotency fix left extra `inspection_cleared` housekeeping orders for B-201; reset the demo before beta.
+- Known blocker: the local Edge runtime container is not running, so `guest-chat` end-to-end and the full handoff reply path have not been exercised in the browser; the ownership RPC gate is proven.
 
 ---
 
