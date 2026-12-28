@@ -18,7 +18,7 @@
 | Demo data | Isla Verde demo; one resort, five memberships, 4 bookings, 10 units |
 | Customer/production access | None by design |
 
-Current local DB shape (after Stage 11): 97 public base tables; 84 tables with `resort_id`; 16 with `currency_code`; 3 currencies seeded; 1 resort + 5 memberships; 0 null resort IDs on tenant rows; 0 tenant tables with RLS disabled; 345 policies.
+Current local DB shape (after Stage 12): 97 public base tables; 84 tables with `resort_id`; 16 with `currency_code`; 3 currencies seeded; 1 resort + 5 memberships; 0 null resort IDs on tenant rows; 0 tenant tables with RLS disabled; 345 policies.
 
 ---
 
@@ -29,6 +29,7 @@ Current local DB shape (after Stage 11): 97 public base tables; 84 tables with `
 - Stage 3: currencies, exchange rates, `currency_code` on money tables, defaults to resort currency, legacy `currency` preserved; no silent PHP backfill. 6/6 tests.
 - Stage 9: approvals/reversals/audit; posted entries immutable; closed periods locked. 5/5 tests.
 - Stage 11: RLS on workflow/event/agent tables; child policies tied to workflow/run membership; grants to `authenticated` only. 11 assertions in the Stage 11 suite.
+- Stage 12: `decide_my_approval` reads `employee_id` from the signed staff JWT, requires `is_admin()`, and delegates to the existing approval/audit path. 1 test: admin decision, approver identity, audit row, non-admin blocked.
 
 **Residual:** RLS beyond REST/RPC (storage, Edge Functions, RPC argument spoofing) is not exhaustively tested. The app still has no guest booking token for the new room-service RPC; anon guest creation remains limited to the existing `guest_requests` intake.
 
@@ -54,7 +55,7 @@ Current local DB shape (after Stage 11): 97 public base tables; 84 tables with `
 
 ---
 
-## 4. Operating core (Stage 11)
+## 4. Operating core (Stage 11–12)
 
 Implemented and tested:
 
@@ -70,7 +71,7 @@ Test evidence: journal 890.00 for a room service and 1000.00 for a checkout; no 
 
 UI:
 
-- `/admin/agents` — Agent Control Centre: workflows, runs, actions, approvals, events, retry.
+- `/admin/agents` — Agent Control Centre: workflows, runs, actions, approvals, events, retry, and admin approve/reject actions.
 - `/admin/workflows` — Workflow Lab: create room-service orders, serve/pay, start checkout, complete housekeeping, complete checkout.
 - Both are admin-only, build, and read/write the same functions. The guest portal has not been wired to `room_service_request` yet.
 
@@ -89,7 +90,7 @@ The acceptance standard is a complete transaction from the guest interface. The 
 
 ## 6. Agent Control Centre
 
-Implemented: task/workflow history, retries, errors, pending approvals, failed/waiting runs, and a human-attention panel. The page is read-only for approvals; Retry is the only write action. Approve/reject and human takeover remain in the financial approval path. No TALA/specialist worker expansion yet; the Management Agent is not modified.
+Implemented: task/workflow history, retries, errors, pending approvals with admin approve/reject, failed/waiting runs, and a human-attention panel. Decisions require a signed admin staff JWT; the approver and audit row are written by the existing approval path. No TALA/specialist worker expansion yet; the Management Agent is not modified.
 
 ---
 
@@ -108,8 +109,7 @@ Implemented: task/workflow history, retries, errors, pending approvals, failed/w
 ## 8. Next actions (in order)
 
 1. Wire `room_service_request` into the guest portal behind a booking access token, and wire checkout start/completion into the reception/checkout screen.
-2. Add approve/reject/post actions and human-takeover state to the Agent Control Centre.
-3. Add concurrency/idempotency stress tests and a failed-event retry test.
-4. Seed a demo AR/AP/bank fixture and add reconciliation-to-trial-balance proof.
-5. Finish the multi-resort app selector and test the staff-token data path.
-6. Only then expand TALA/specialists and WhatsApp/email with real credentials/webhooks.
+2. Add human-takeover state and failed-event/concurrency tests; verify the approval UI in a browser with a signed admin session.
+3. Seed a demo AR/AP/bank fixture and add reconciliation-to-trial-balance proof.
+4. Finish the multi-resort app selector and test the staff-token data path.
+5. Only then expand TALA/specialists and WhatsApp/email with real credentials/webhooks.

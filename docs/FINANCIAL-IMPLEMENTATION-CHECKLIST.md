@@ -1,7 +1,7 @@
 # KAPWA Financial Upgrade — Master Implementation Checklist
 
 **Status date:** 28 December 2026  
-**Current stage:** Stage 11 — shared operating core (workflows, outbox, idempotency, agent history, approvals provenance), with the two vertical workflows proven at SQL/API level and admin UI entry points. Final hardening and production-readiness review remain.  
+**Current stage:** Stage 12 — signed-admin approval decisions, with Stage 11 operating core and the two vertical workflows proven at SQL/API level and admin UI entry points. Final hardening and production-readiness review remain.  
 **Rule:** a row is only “Done” with evidence: a test, a reconciliation, or a running check. “Partial” means a piece exists but the requirement is not met. “Not started” means no implementation.
 
 ---
@@ -54,9 +54,9 @@
 | 35 | Agent responses and financial summaries | Partial | TALA/operator exist; financial summaries may hard-code ₱ | Currency-aware agent context |
 | 36 | Resort-level permissions and RLS | Partial — Stage 1 passed; Stage 2 tenancy + per-resort RLS passed on test/demo | Stage 2 added `resort_id` to 62 tenant tables, `resorts`/`resort_members`, backfill, trigger stamping, per-resort policies, and admin-only config updates. Stage1 suite still passes. See `docs/security/STAGE2-TENANCY-EVIDENCE.md`. | Stage 3 ledger + role refinement |
 | 37 | Multi-resort support | Partial — Stage 2 implemented on test/demo | `resorts`/`resort_members`; 84 tenant tables scoped and backfilled (0 nulls); 0 tenant tables with RLS off; 345 policies. Multi-resort demo install and app active-resort selector remain. | Stage 3 + app selector/Edge deploy |
-| 38 | Audit trail and history | Partial — Stage 9 / 11 | `financial_audit_log` for approvals/reversals; Stage 11 adds `operational_events`, `agent_runs`, `agent_actions`, workflow steps and idempotency keys, with append-oriented event/outbox state and retry. Existing audit logs/room transactions remain; not every source is wired. | Wire remaining sources; browser/RLS proof |
+| 38 | Audit trail and history | Partial — Stage 9 / 11 / 12 | `financial_audit_log` for approvals/reversals; Stage 11 adds `operational_events`, `agent_runs`, `agent_actions`, workflow steps and idempotency keys, with append-oriented event/outbox state and retry. Stage 12 records the signed approver on decisions. Existing audit logs/room transactions remain; not every source is wired. | Wire remaining sources; browser/RLS proof |
 | 39 | Historical records preservation | Not started/risk | No currency/ledger history; risk of relabeling | Migration plan + immutability |
-| 40 | Testing/acceptance for every financial flow | Partial — Stages 1–4, 6–11 SQL suites pass; Stage 5 draft is not run; full financial flows remain | Executed suites on `kapwa_rls_test` exit 0: Stage 1 23/23, Stage 2 10/10, Stage 3 6/6, Stage 4 2/2, Stage 6 GL guards, Stage 7 idempotent automation, Stage 8 reports, Stage 9 approvals/audit, Stage 10 AR/AP/bank/cash-flow/period-close, Stage 11 operating core (idempotent room service/checkout, journals 890/1000, no duplicate payments/housekeeping, agent history). `npm test` 35/35. See `docs/security/` and `docs/FINANCIAL-IMPLEMENTATION-PLAN.md`. | UI data-load/E2E, backfill reconciliation, failed-event/concurrency tests, production-readiness review |
+| 40 | Testing/acceptance for every financial flow | Partial — Stages 1–4, 6–12 SQL suites pass; Stage 5 draft is not run; full financial flows remain | Executed suites on `kapwa_rls_test` exit 0: Stage 1 23/23, Stage 2 10/10, Stage 3 6/6, Stage 4 2/2, Stage 6 GL guards, Stage 7 idempotent automation, Stage 8 reports, Stage 9 approvals/audit, Stage 10 AR/AP/bank/cash-flow/period-close, Stage 11 operating core (idempotent room service/checkout, journals 890/1000, no duplicate payments/housekeeping, agent history), Stage 12 approval actions (admin decision, approver identity, audit, non-admin blocked). `npm test` 35/35. See `docs/security/` and `docs/FINANCIAL-IMPLEMENTATION-PLAN.md`. | UI data-load/E2E, backfill reconciliation, failed-event/concurrency tests, production-readiness review |
 
 ---
 
@@ -76,7 +76,23 @@ Status: **PASS at SQL/API level** on `kapwa_rls_test`; applied to local `postgre
 | Dashboard from real records | PARTIAL | Admin pages query real tables/RPCs; browser/staff-token data-load not verified |
 | Traceability | PASS in test | Events, agent runs/actions, workflow steps, journal drafts |
 
-Residual: guest-facing integration, approval write actions, concurrency/load, failed-event retry test, remaining booking/expense sources, and production hardening.
+Residual: guest-facing integration, human-takeover state, concurrency/load, failed-event retry test, remaining booking/expense sources, and production hardening.
+
+---
+
+## 2B. Stage 12 — signed-admin approval decisions
+
+Status: **PASS** on `kapwa_rls_test`; applied to local `postgres`.
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Admin-only decision | PASS | `decide_my_approval` requires `employee_id` in signed JWT and `is_admin()`; non-admin rejected |
+| Approver identity | PASS | `approved_by` set to the JWT employee (`...0080` in test) |
+| Audit trail | PASS | one `approved_approval` row in `financial_audit_log` |
+| Rejection reason | PARTIAL | API accepts `p_reason`; UI prompts for rejection text; test covers approval path and non-admin block |
+| Human takeover state | PARTIAL | failed/waiting runs visible; explicit takeover state not modeled |
+
+Residual: browser-level approval UI test with a signed admin session, concurrency/load, and full rejection-path test.
 
 ---
 

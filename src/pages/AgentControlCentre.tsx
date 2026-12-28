@@ -123,6 +123,26 @@ const AgentControlCentreContent = () => {
     }
   };
 
+  const decide = async (approval: Approval, decision: 'approved' | 'rejected') => {
+    let reason: string | null = null;
+    if (decision === 'rejected') {
+      reason = window.prompt('Rejection reason', '');
+      if (reason === null) return;
+    }
+    try {
+      const { data, error } = await supabase.rpc('decide_my_approval', {
+        p_request: approval.id,
+        p_decision: decision,
+        p_reason: reason,
+      });
+      if (error) throw error;
+      toast.success(`Approval ${decision}`);
+      await qc.invalidateQueries({ queryKey: ['ac-approvals'] });
+    } catch (error: any) {
+      toast.error(error?.message || 'Decision failed');
+    }
+  };
+
   const pendingApprovals = (approvalsQuery.data || []).filter((a) => a.status === 'pending');
   const failedEvents = (eventsQuery.data || []).filter((e) => e.status === 'failed');
   const failedRuns = (runsQuery.data || []).filter((r) => r.status === 'failed');
@@ -325,6 +345,7 @@ const AgentControlCentreContent = () => {
                     <TableHead>Amount</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Agent</TableHead>
+                    <TableHead>Decision</TableHead>
                     <TableHead>Created</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -336,11 +357,19 @@ const AgentControlCentreContent = () => {
                       <TableCell>{a.amount ?? '—'} {a.currency_code || ''}</TableCell>
                       <TableCell><Badge variant={a.status === 'pending' ? 'secondary' : 'destructive'}>{a.status}</Badge></TableCell>
                       <TableCell className="text-xs">{a.agent_name || '—'}</TableCell>
+                      <TableCell>
+                        {a.status === 'pending' && (
+                          <div className="flex gap-1">
+                            <Button size="sm" variant="outline" onClick={() => decide(a, 'approved')}>Approve</Button>
+                            <Button size="sm" variant="ghost" onClick={() => decide(a, 'rejected')}>Reject</Button>
+                          </div>
+                        )}
+                      </TableCell>
                       <TableCell className="text-xs">{time(a.created_at)}</TableCell>
                     </TableRow>
                   ))}
                   {!(approvalsQuery.data || []).length && (
-                    <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-6">No approval requests.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-6">No approval requests.</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
