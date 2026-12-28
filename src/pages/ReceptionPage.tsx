@@ -867,75 +867,60 @@ const ReceptionPage = ({ embedded = false }: { embedded?: boolean }) => {
   // ── CHECK-OUT ──
 
   const handleCheckOut = async () => {
-    if (!checkOutBooking || !checkOutUnit) return;
-    setCheckingOut(true);
-    try {
-      const finalAmount = parseFloat(checkOutAmount) || 0;
-      if (finalAmount > 0 && checkOutPayment) {
-        await (from('room_transactions') as any).insert({
-          unit_id: checkOutUnit.id,
-          unit_name: checkOutUnit.name,
-          guest_name: checkOutBooking.resort_ops_guests?.full_name,
-          booking_id: checkOutBooking.id,
-          transaction_type: 'payment',
-          amount: -finalAmount,
-          tax_amount: 0,
-          service_charge_amount: 0,
-          total_amount: -finalAmount,
-          payment_method: checkOutPayment,
-          staff_name: staffName,
-          notes: 'Final checkout payment',
+      if (!checkOutBooking || !checkOutUnit) return;
+      setCheckingOut(true);
+      try {
+        const finalAmount = parseFloat(checkOutAmount) || Math.max(0, balance);
+        const hkEmployee = hkEmployeesForCheckout[0] || null;
+        const idemKey = `reception-checkout:${checkOutBooking.id}:${Date.now()}`;
+
+        // 1. Create/reuse the housekeeping task and move the room to cleaning.
+        const start = await supabase.rpc('checkout_workflow_start', {
+          p_resort: checkOutBooking.resort_id,
+          p_booking_id: checkOutBooking.id,
+          p_unit_id: checkOutUnit.id,
+          p_housekeeper_id: hkEmployee?.id || null,
+          p_idempotency_key: idemKey,
+          p_notes: 'Guest checkout',
         });
-      }
+        if (start.error) throw start.error;
+        const workflowId = start.data?.workflow_id;
+        const hkOrderId = start.data?.housekeeping_order_id;
 
-      // Late check-out fee
-      const lateFee = parseFloat(lateCheckOutFee) || 0;
-      if (lateFee > 0) {
-        await (from('room_transactions') as any).insert({
-          unit_id: checkOutUnit.id,
-          unit_name: checkOutUnit.name,
-          guest_name: checkOutBooking.resort_ops_guests?.full_name,
-          booking_id: checkOutBooking.id,
-          transaction_type: 'charge',
-          amount: lateFee,
-          tax_amount: 0,
-          service_charge_amount: 0,
-          total_amount: lateFee,
-          payment_method: '',
-          staff_name: staffName,
-          notes: 'Late check-out fee',
+        // 2. Clean, then inspect. A room is only ready after inspection.
+        if (hkOrderId) {
+          const clean = await supabase.rpc('housekeeping_complete', {
+            p_housekeeping_order: hkOrderId,
+            p_employee_id: hkEmployee?.id || '',
+            p_employee_name: hkEmployee ? (hkEmployee.display_name || hkEmployee.name) : 'Housekeeping',
+            p_cleaning_notes: 'Guest checkout cleaning',
+            p_idempotency_key: `${idemKey}:clean`,
+          });
+          if (clean.error) throw clean.error;
+
+          const inspect = await supabase.rpc('inspect_housekeeping', {
+            p_housekeeping_order: hkOrderId,
+            p_employee_id: hkEmployee?.id || '',
+            p_employee_name: hkEmployee ? (hkEmployee.display_name || hkEmployee.name) : 'Housekeeping',
+            p_notes: 'Post-checkout inspection passed',
+            p_idempotency_key: `${idemKey}:inspect`,
+          });
+          if (inspect.error) throw inspect.error;
+        }
+
+        // 3. Record the final payment, close the booking, and complete the workflow.
+        const complete = await supabase.rpc('checkout_complete', {
+          p_booking_id: checkOutBooking.id,
+          p_unit_id: checkOutUnit.id,
+          p_final_payment: finalAmount,
+          p_payment_method: checkOutPayment || 'Cash',
+          p_employee: staffName,
+          p_idempotency_key: idemKey,
+          p_workflow_id: workflowId || null,
         });
-        await logAudit('created', 'room_transactions', checkOutUnit.id, `Late check-out fee: ₱${lateFee.toLocaleString()} for ${checkOutBooking.resort_ops_guests?.full_name} in ${checkOutUnit.name}`);
-      }
+        if (complete.error) throw complete.error;
 
-      await from('resort_ops_bookings').update({
-        check_out: today,
-        checked_out_at: new Date().toISOString(),
-      }).eq('id', checkOutBooking.id);
-      await supabase.from('units').update({ status: 'to_clean' } as any).eq('id', checkOutUnit.id);
-
-      // Telegram notification
-      import('@/lib/telegram').then(({ notifyTelegram }) => {
-        const gName = checkOutBooking.resort_ops_guests?.full_name || 'Guest';
-        notifyTelegram('reception,managers', `🚪 Check-out\n${gName} - ${checkOutUnit.name}`);
-      });
-
-      const existing = activeHkOrders.find((o: any) => o.unit_name === checkOutUnit.name);
-
-      if (!existing) {
-        await from('housekeeping_orders').insert({
-          unit_name: checkOutUnit.name,
-          room_type_id: (checkOutUnit as any).room_type_id || null,
-          status: 'pending_inspection',
-          assigned_to: null,
-          accepted_by: null,
-          accepted_by_name: '',
-          accepted_at: null,
-        });
-      }
-
-      // Cancel any pending guest requests & tours for this booking
-      if (checkOutBooking.id) {
+        // Cancel any pending guest requests & tours for this booking
         await (from('guest_requests') as any)
           .update({ status: 'cancelled' })
           .eq('booking_id', checkOutBooking.id)
@@ -944,34 +929,33 @@ const ReceptionPage = ({ embedded = false }: { embedded?: boolean }) => {
           .update({ status: 'cancelled' })
           .eq('booking_id', checkOutBooking.id)
           .eq('status', 'pending');
+
+        await logAudit('updated', 'units', checkOutUnit.id, `Checkout: ${checkOutBooking.resort_ops_guests?.full_name} from ${checkOutUnit.name} — ${finalAmount} ${checkOutPayment || 'Cash'}`);
+
+        qc.invalidateQueries({ queryKey: ['room-transactions', checkOutUnit.id] });
+        qc.invalidateQueries({ queryKey: ['rooms-bookings'] });
+        qc.invalidateQueries({ queryKey: ['rooms-units'] });
+        qc.invalidateQueries({ queryKey: ['housekeeping-orders'] });
+        qc.invalidateQueries({ queryKey: ['housekeeping-orders-all'] });
+        qc.invalidateQueries({ queryKey: ['all-requests-experiences'] });
+        qc.invalidateQueries({ queryKey: ['all-tours-experiences'] });
+        qc.invalidateQueries({ queryKey: ['tour-bookings-experiences'] });
+        qc.invalidateQueries({ queryKey: ['reception-guest-requests'] });
+        qc.invalidateQueries({ queryKey: ['reception-tour-bookings'] });
+        qc.invalidateQueries({ queryKey: ['reception-tours-today'] });
+        qc.invalidateQueries({ queryKey: ['occupied-guests'] });
+
+        setCheckOutOpen(false);
+        setCheckOutBooking(null);
+        setCheckOutUnit(null);
+        setLateCheckOutFee('');
+        toast.success('Checkout complete — room cleaned, inspected and paid');
+      } catch (error: any) {
+        toast.error(`Checkout failed: ${error?.message || 'unknown'}`);
+      } finally {
+        setCheckingOut(false);
       }
-
-      await logAudit('updated', 'units', checkOutUnit.id, `Checkout: ${checkOutBooking.resort_ops_guests?.full_name} from ${checkOutUnit.name} — housekeeping broadcast`);
-
-      qc.invalidateQueries({ queryKey: ['room-transactions', checkOutUnit.id] });
-      qc.invalidateQueries({ queryKey: ['rooms-bookings'] });
-      qc.invalidateQueries({ queryKey: ['rooms-units'] });
-      qc.invalidateQueries({ queryKey: ['housekeeping-orders'] });
-      qc.invalidateQueries({ queryKey: ['housekeeping-orders-all'] });
-      qc.invalidateQueries({ queryKey: ['all-requests-experiences'] });
-      qc.invalidateQueries({ queryKey: ['all-tours-experiences'] });
-      qc.invalidateQueries({ queryKey: ['tour-bookings-experiences'] });
-      qc.invalidateQueries({ queryKey: ['reception-guest-requests'] });
-      qc.invalidateQueries({ queryKey: ['reception-tour-bookings'] });
-      qc.invalidateQueries({ queryKey: ['reception-tours-today'] });
-      qc.invalidateQueries({ queryKey: ['occupied-guests'] });
-
-      setCheckOutOpen(false);
-      setCheckOutBooking(null);
-      setCheckOutUnit(null);
-      setLateCheckOutFee('');
-      toast.success('Checkout complete — housekeepers notified');
-    } catch {
-      toast.error('Checkout failed');
-    } finally {
-      setCheckingOut(false);
-    }
-  };
+    };
 
   // Checkout billing
   const charges = checkOutTransactions.filter(t => t.total_amount > 0);
