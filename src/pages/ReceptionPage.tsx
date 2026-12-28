@@ -25,6 +25,7 @@ import { useRoomTransactions } from '@/hooks/useRoomTransactions';
 import { logAudit } from '@/lib/auditLog';
 import { canEdit, canManage, hasAccess } from '@/lib/permissions';
 import { resolveOperationalUnitWorkflow } from '@/lib/receptionOccupancy';
+import GuestConversationPanel from '@/components/reception/GuestConversationPanel';
 import ReceptionCalendar from '@/components/reception/ReceptionCalendar';
 import RoomBillingTab from '@/components/rooms/RoomBillingTab';
 import { LuxuryShell, LuxuryHeader, LuxuryStatCard, LuxuryCard } from '@/components/luxury';
@@ -1651,7 +1652,10 @@ const ReceptionPage = ({ embedded = false }: { embedded?: boolean }) => {
       {/* (Recent Room Orders section removed — F&B orders handled by Cashier) */}
       <ClosedCheckoutsPanel isAdmin={isAdmin} />
 
-      {/* ── 🧹 Needs Cleaning — Live Housekeeping Progress ── */}
+            {/* ── Guest conversation ownership / human takeover ── */}
+            <GuestConversationPanel />
+
+            {/* ── 🧹 Needs Cleaning — Live Housekeeping Progress ── */}
       {activeHkOrders.length > 0 && (
         <div className="mb-6 space-y-2">
           <h2 className="font-display text-xs tracking-wider text-amber-400 uppercase">

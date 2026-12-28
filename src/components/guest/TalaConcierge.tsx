@@ -175,7 +175,9 @@ export default function TalaConcierge({ bookingId }: TalaConciergeProps) {
   const [loading, setLoading] = useState(false);
   /** A booking/order TALA proposed and is waiting for the guest to confirm. */
   const [pendingAction, setPendingAction] = useState<{ tool: string; args: Record<string, unknown> } | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+    const [humanOwned, setHumanOwned] = useState(false);
+    const [conversationId, setConversationId] = useState<string | null>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -220,7 +222,11 @@ export default function TalaConcierge({ bookingId }: TalaConciergeProps) {
         reply = data?.reply || 'No response from the guest concierge.';
         tools = Array.isArray(data?.tools_used) ? data.tools_used : [];
         setPendingAction(data?.pending_action ?? null);
-        awaiting = Boolean(data?.pending_action);
+                awaiting = Boolean(data?.pending_action);
+                if (data?.human_owned) {
+                  setHumanOwned(true);
+                  if (data?.conversation_id) setConversationId(data.conversation_id);
+                }
       }
 
       setMessages(current => [...current, {
@@ -258,7 +264,14 @@ export default function TalaConcierge({ bookingId }: TalaConciergeProps) {
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setOpen(false)} aria-label="Close guest concierge"><X className="w-4 h-4" /></Button>
           </DialogHeader>
 
-          <ScrollArea className="flex-1 px-4 py-3" ref={scrollRef}>
+                    {humanOwned && (
+                      <div className="mx-4 mt-3 rounded-lg border border-border bg-secondary px-3 py-2 text-xs text-muted-foreground">
+                        Your conversation is with a member of our team. TALA has paused automated replies.
+                        {conversationId ? ` Conversation ${conversationId.slice(0, 8)}…` : ''}
+                      </div>
+                    )}
+
+                    <ScrollArea className="flex-1 px-4 py-3" ref={scrollRef}>
             {messages.length === 0 && (
               <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground font-body text-sm gap-2">
                 <MessageSquare className="w-10 h-10 opacity-40" />
@@ -296,8 +309,8 @@ export default function TalaConcierge({ bookingId }: TalaConciergeProps) {
           </ScrollArea>
 
           <div className="px-4 py-3 border-t border-border flex gap-2">
-            <Input ref={inputRef} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') sendMessage(); }} placeholder="Ask about your stay..." disabled={loading} maxLength={1000} />
-            <Button onClick={() => sendMessage()} disabled={loading || !input.trim()} className="px-3" aria-label="Send message">
+            <Input ref={inputRef} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') sendMessage(); }} placeholder={humanOwned ? 'Waiting for staff…' : 'Ask about your stay...'} disabled={loading || humanOwned} maxLength={1000} />
+                        <Button onClick={() => sendMessage()} disabled={loading || humanOwned || !input.trim()} className="px-3" aria-label="Send message">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
 

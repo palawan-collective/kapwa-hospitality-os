@@ -317,15 +317,46 @@ Deno.serve(async (req) => {
     }
 
     const guestCtx = guest
-      ? {
-          booking_id: guest.booking_id,
-          room_id: guest.room_id,
-          guest_name: guest.guest_name,
-          room_name: guest.room_name,
-        }
-      : undefined;
+          ? {
+              booking_id: guest.booking_id,
+              room_id: guest.room_id,
+              guest_name: guest.guest_name,
+              room_name: guest.room_name,
+            }
+          : undefined;
 
-    const config = await resolveModelConfig(supabase, "guest", { maxTokens: 700 });
+        // Conversation ownership is server-side. Once a staff member owns the
+        // conversation, TALA must not generate an automated reply.
+        let conversation: any = null;
+        if (guest) {
+          const { data: conv, error: convError } = await supabase.rpc("guest_conversation_ensure", {
+            p_booking_id: guest.booking_id,
+            p_guest_name: guest.guest_name,
+            p_room_name: guest.room_name,
+          });
+          if (!convError) conversation = conv;
+
+          if (
+            conversation &&
+            conversation.owner_type === "staff" &&
+            (conversation.status === "assigned" || conversation.status === "human_handling")
+          ) {
+            return jsonRes({
+              reply: "Your request is now with a member of our team. They will reply here as soon as possible.",
+              provider: "none",
+              model: "handoff",
+              model_source: "ownership",
+              tools_used: [],
+              pending_action: null,
+              mode: "handoff",
+              human_owned: true,
+              conversation_id: conversation.id,
+              conversation_status: conversation.status,
+            });
+          }
+        }
+
+        const config = await resolveModelConfig(supabase, "guest", { maxTokens: 700 });
     if (config.provider === "openrouter" && !config.apiKey) {
       return jsonRes({ error: "OpenRouter API key not configured in Admin → Agent Settings." }, 400);
     }
