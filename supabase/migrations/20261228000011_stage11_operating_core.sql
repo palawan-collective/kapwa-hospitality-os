@@ -1080,6 +1080,14 @@ begin
   order by created_at desc
   limit 1;
 
+  -- A completed checkout must close the housekeeping task too. Inspection
+  -- clearance alone is not the end of the work order.
+  if v_hk.id is not null and v_hk.status = 'inspection_cleared' then
+    update public.housekeeping_orders
+    set status = 'completed', cleaning_completed_at = now()
+    where id = v_hk.id;
+  end if;
+
   -- The room goes to cleaning unless inspection has already made it ready.
   if v_hk.id is null or v_hk.status = 'completed' then
     update public.units

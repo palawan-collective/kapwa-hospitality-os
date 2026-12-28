@@ -108,6 +108,17 @@ const ReceptionPage = ({ embedded = false }: { embedded?: boolean }) => {
   const [checkOutBooking, setCheckOutBooking] = useState<any>(null);
   const [checkOutUnit, setCheckOutUnit] = useState<any>(null);
   const [checkOutOpen, setCheckOutOpen] = useState(false);
+  const checkoutIdemKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (checkOutOpen && checkOutBooking) {
+      if (!checkoutIdemKeyRef.current) {
+        checkoutIdemKeyRef.current = `reception-checkout:${checkOutBooking.id}:${Date.now()}`;
+      }
+    } else {
+      checkoutIdemKeyRef.current = null;
+    }
+  }, [checkOutOpen, checkOutBooking?.id]);
   const [checkOutPayment, setCheckOutPayment] = useState('');
   const [checkOutAmount, setCheckOutAmount] = useState('');
   const [checkingOut, setCheckingOut] = useState(false);
@@ -872,7 +883,8 @@ const ReceptionPage = ({ embedded = false }: { embedded?: boolean }) => {
       try {
         const finalAmount = parseFloat(checkOutAmount) || Math.max(0, balance);
         const hkEmployee = hkEmployeesForCheckout[0] || null;
-        const idemKey = `reception-checkout:${checkOutBooking.id}:${Date.now()}`;
+        const idemKey = checkoutIdemKeyRef.current
+        || `reception-checkout:${checkOutBooking.id}:${Date.now()}`;
 
         // 1. Create/reuse the housekeeping task and move the room to cleaning.
         const start = await supabase.rpc('checkout_workflow_start', {

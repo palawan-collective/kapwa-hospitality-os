@@ -102,8 +102,9 @@ async function signStaffJwt(payload: Record<string, unknown>, secret: string): P
 
 /** Returns a signed staff JWT, or null when STAFF_JWT_SECRET is not configured. */
 async function mintStaffToken(emp: any, permissions: string[], isAdmin: boolean, resortId: string): Promise<string | null> {
-  const secret = Deno.env.get('STAFF_JWT_SECRET');
-  if (!secret) return null;
+  const secret = Deno.env.get('STAFF_JWT_SECRET')
+        || Deno.env.get('SUPABASE_INTERNAL_JWT_SECRET');
+    if (!secret) return null;
   const now = Math.floor(Date.now() / 1000);
   return await signStaffJwt({
     iss: 'kapwa-staff-auth',
