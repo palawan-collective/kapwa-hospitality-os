@@ -1,21 +1,37 @@
 # KAPWA Hospitality OS
 
-An open-source, AI-powered resort management platform built for boutique properties in the Philippines.
+An open-source hospitality operating system for boutique properties — reservations, guests, staff, F&B and reporting in one place, with agents doing the background work so owners can return to analog life. Built for island Philippines; running a real beachfront lodge in Palawan since 2023.
 
-**Live Demo:** https://kapwa-resort-webapp.vercel.app
+**Website:** [merqato.digital](https://merqato.digital) · **Product page:** [KAPWA Resort OS](https://merqato.digital/solutions/kapwa-resort-os/) · **Field note:** [the operating system that ran our resort](https://merqato.digital/stories/kapwa-your-own-operating-system) · **Live demo:** https://kapwa-resort-webapp.vercel.app
 
 ## What is KAPWA?
 
-KAPWA is a full-stack resort operations system with:
+KAPWA is a full-stack resort operations system with two agents and the screens they support:
 
-- **AI Resort Operator** - Autonomous agent that monitors operations, detects issues, and proposes actions
-- **TALA Guest Concierge** - AI chatbot for guest requests (text + voice)
+- **Resort Operator** (back office) — monitors operations, detects issues, and proposes actions with approval-gated writes
+- **TALA** (guest concierge) — answers guest requests and handles them in the Guest Portal (text + voice); tuned on BAIA Beachfront Boutique Lodge in San Vicente, Palawan
 - **Reception & Reservations** - Calendar view, booking management (OTA/channel-manager sync via webhooks is on the roadmap — see Admin → Resort Ops → Channels)
 - **Housekeeping & Maintenance** - Task boards, inspection checklists, performance tracking
 - **F&B Operations** - Menu management, order taking, kitchen display, cashier
 - **Staff Management** - Scheduling, timesheets, payroll, role-based access
 - **Guest Portal** - Self-service portal for guests to check bills, make requests, order food
 - **Financial Reporting** - P&L reports, expense tracking, accounting export
+
+## Who it's for
+
+Independent resorts, guesthouses and boutique properties — roughly 5 to 40 rooms — with at least one technically comfortable person nearby: an owner who codes, a local developer, or a team that can host and adapt it. KAPWA is self-hosted software, not a subscription service; nobody should run guest records on infrastructure they cannot inspect.
+
+If nobody in your orbit can run software, [talk to us](https://merqato.digital/solutions/kapwa-resort-os/) about running operations for you instead.
+
+## Why open source
+
+- **Sovereignty.** A resort's operations data is its memory — guests, bookings, money. Open source means the property can inspect, host and change the system that holds its memory, and leave whenever it wants.
+- **Provenance.** KAPWA runs a real property, not a demo. It has run BAIA Beachfront Boutique Lodge in San Vicente, Palawan since 2023 — real guests, real staff, real island connectivity.
+- **The alternative is worse.** Closed hospitality SaaS for small properties means subscription lock-in with enterprise-grade data practices. Open source is the arrangement where a ten-room resort owns its stack as completely as a ten-thousand-room chain.
+
+## Honest maturity
+
+KAPWA ran our own lodge for years, went quiet while other projects came first, and is back — being hardened to share, bugs and all. It is not a hosted service, has no SLA, and is not finished. Evaluate it with your eyes open: read the data model, test the morning report against how your desk actually runs, and follow [docs/ONBOARDING.md](docs/ONBOARDING.md) before committing guest records to it.
 
 ## Tech Stack
 
@@ -27,8 +43,8 @@ KAPWA is a full-stack resort operations system with:
 | Routing | React Router |
 | Backend | Supabase (PostgreSQL + row-level security, 81 migration files) |
 | Online helper functions | Supabase Edge Functions (24 in `supabase/functions/`) |
-| Local helper program | Node.js + Express in `server/` — resort operator + AI guide (`npm run dev:server`, optional local Ollama) |
-| AI/LLM | OpenRouter (multi-provider) via Edge Functions and the local server |
+| Local helper program | Node.js + Express in `server/` — resort operator + guest guide (`npm run dev:server`, optional local Ollama) |
+| Model access | OpenRouter (multi-provider) via Edge Functions and the local server; optional local Ollama |
 | Voice | Python + LiveKit in `voice-agent/` (own Vite frontend + Docker) |
 | Tests | Vitest |
 | Hosting | Vercel (frontend) + Supabase Cloud (backend) |
