@@ -47,10 +47,14 @@ CREATE POLICY "Public read expense_history" ON public.expense_history FOR SELECT
 CREATE POLICY "Public insert expense_history" ON public.expense_history FOR INSERT WITH CHECK (true);
 
 -- Create receipts storage bucket
-INSERT INTO storage.buckets (id, name, public) VALUES ('receipts', 'receipts', true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('receipts', 'receipts', true) ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies for receipts bucket
+DROP POLICY IF EXISTS "Public read receipts" ON storage.objects;
 CREATE POLICY "Public read receipts" ON storage.objects FOR SELECT USING (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public upload receipts" ON storage.objects;
 CREATE POLICY "Public upload receipts" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public update receipts" ON storage.objects;
 CREATE POLICY "Public update receipts" ON storage.objects FOR UPDATE USING (bucket_id = 'receipts') WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public delete receipts" ON storage.objects;
 CREATE POLICY "Public delete receipts" ON storage.objects FOR DELETE USING (bucket_id = 'receipts');

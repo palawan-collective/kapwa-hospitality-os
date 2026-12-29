@@ -71,8 +71,11 @@ CREATE POLICY "Public update guest_tours" ON public.guest_tours FOR UPDATE USING
 CREATE POLICY "Public delete guest_tours" ON public.guest_tours FOR DELETE USING (true);
 
 -- 5. Storage bucket for guest documents
-INSERT INTO storage.buckets (id, name, public) VALUES ('guest-documents', 'guest-documents', true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('guest-documents', 'guest-documents', true) ON CONFLICT (id) DO NOTHING;
 
+DROP POLICY IF EXISTS "Public read guest-documents" ON storage.objects;
 CREATE POLICY "Public read guest-documents" ON storage.objects FOR SELECT USING (bucket_id = 'guest-documents');
+DROP POLICY IF EXISTS "Public insert guest-documents" ON storage.objects;
 CREATE POLICY "Public insert guest-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'guest-documents');
+DROP POLICY IF EXISTS "Public delete guest-documents" ON storage.objects;
 CREATE POLICY "Public delete guest-documents" ON storage.objects FOR DELETE USING (bucket_id = 'guest-documents');

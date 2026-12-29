@@ -26,4 +26,12 @@ CREATE POLICY "Public update devices" ON public.devices FOR UPDATE USING (true) 
 CREATE POLICY "Public delete devices" ON public.devices FOR DELETE USING (true);
 
 -- Enable realtime for orders (for department views)
-ALTER PUBLICATION supabase_realtime ADD TABLE public.orders;
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where publication='supabase_realtime' and schemaname='public' and tablename='orders'
+  ) then
+    alter publication supabase_realtime add table public.orders;
+  end if;
+end $$;

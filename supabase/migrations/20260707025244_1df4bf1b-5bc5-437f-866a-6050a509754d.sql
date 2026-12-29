@@ -261,7 +261,9 @@ CREATE POLICY "Public read guest_tours" ON public.guest_tours FOR SELECT USING (
 CREATE POLICY "Public insert guest_tours" ON public.guest_tours FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update guest_tours" ON public.guest_tours FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_tours" ON public.guest_tours FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Public insert guest-documents" ON storage.objects;
 CREATE POLICY "Public insert guest-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'guest-documents');
+DROP POLICY IF EXISTS "Public delete guest-documents" ON storage.objects;
 CREATE POLICY "Public delete guest-documents" ON storage.objects FOR DELETE USING (bucket_id = 'guest-documents');
 
 ALTER TABLE public.employees ADD COLUMN preferred_contact_method text NOT NULL DEFAULT 'messenger';

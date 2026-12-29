@@ -49,8 +49,53 @@ restart identity cascade;
 -- ----------------------------------------------------------------------------
 -- Property
 -- ----------------------------------------------------------------------------
-insert into resort_profile (id, resort_name, tagline, address, phone, contact_name, contact_number, email, website_url, facebook_url, instagram_url, logo_size)
+insert into currencies (code, name, minor_units, symbol, locale, enabled)
+values ('PHP','Philippine Peso',2,'₱','en-PH',true)
+on conflict (code) do nothing;
+
+insert into resorts (id, name, slug, default_currency, status)
+values ('00000000-0000-4000-8000-000000000001','Isla Verde Resort','isla-verde','PHP','active')
+on conflict (id) do nothing;
+
+insert into accounts (resort_id, code, name, type, normal_balance)
+values
+  ('00000000-0000-4000-8000-000000000001','1000','Cash','asset','debit'),
+  ('00000000-0000-4000-8000-000000000001','1010','Cash on hand','asset','debit'),
+  ('00000000-0000-4000-8000-000000000001','1100','Cash on hand','asset','debit'),
+  ('00000000-0000-4000-8000-000000000001','1200','Accounts receivable','asset','debit'),
+  ('00000000-0000-4000-8000-000000000001','2000','Accounts payable','liability','credit'),
+  ('00000000-0000-4000-8000-000000000001','2100','Accounts payable','liability','credit'),
+  ('00000000-0000-4000-8000-000000000001','2200','Bank — MB Bank Isla Verde','asset','debit'),
+  ('00000000-0000-4000-8000-000000000001','4000','Guest room revenue','revenue','credit'),
+  ('00000000-0000-4000-8000-000000000001','4100','F&B revenue','revenue','credit'),
+  ('00000000-0000-4000-8000-000000000001','5000','Food and beverage cost','expense','debit'),
+  ('00000000-0000-4000-8000-000000000001','5100','Utilities','expense','debit'),
+  ('00000000-0000-4000-8000-000000000001','6000','Salaries and wages','expense','debit'),
+  ('00000000-0000-4000-8000-000000000001','3000','Owner''s equity','equity','credit')
+on conflict (resort_id, code) do nothing;
+
+insert into posting_periods (resort_id, period_start, period_end, status)
+values ('00000000-0000-4000-8000-000000000001', date '2026-12-01', date '2026-12-31', 'open')
+on conflict (resort_id, period_start) do nothing;
+
+select public._post_journal(
+  '00000000-0000-4000-8000-000000000001',
+  'Opening bank balance',
+  jsonb_build_array(
+    jsonb_build_object('account_id', public._account_id('00000000-0000-4000-8000-000000000001','2200'), 'debit', 50000, 'credit', 0),
+    jsonb_build_object('account_id', public._account_id('00000000-0000-4000-8000-000000000001','3000'), 'debit', 0, 'credit', 50000)
+  ),
+  date '2026-12-01'
+);
+
+
+insert into resorts (id, name, slug, default_currency, status)
+values ('00000000-0000-4000-8000-000000000001','Isla Verde Resort','isla-verde','PHP','active')
+on conflict (id) do nothing;
+
+insert into resort_profile (id, resort_id, resort_name, tagline, address, phone, contact_name, contact_number, email, website_url, facebook_url, instagram_url, logo_size)
 values (
+  '00000000-0000-4000-8000-000000000001',
   '00000000-0000-4000-8000-000000000001',
   'Isla Verde Resort',
   'Tropical calm, Filipino hospitality',
@@ -66,11 +111,12 @@ values (
 );
 
 insert into settings (
-  id, kitchen_whatsapp_number, breakfast_start_time, breakfast_end_time,
+  id, resort_id, kitchen_whatsapp_number, breakfast_start_time, breakfast_end_time,
   bot_enabled, bot_provider, bot_base_url, bot_model
 )
 values (
   '00000000-0000-4000-8000-000000000010',
+  '00000000-0000-4000-8000-000000000001',
   '+63 917 000 0102',
   '06:30',
   '10:30',
@@ -78,10 +124,11 @@ values (
 );
 
 insert into invoice_settings (
-  id, thank_you_message, business_hours, footer_text, tin_number,
+  id, resort_id, thank_you_message, business_hours, footer_text, tin_number,
   service_charge_pct, show_service_charge, show_payment_method
 ) values (
   '00000000-0000-4000-8000-000000000011',
+  '00000000-0000-4000-8000-000000000001',
   'Thank you for staying with us. See you again.',
   '07:00 - 22:00',
   'Isla Verde Resort · This is a demo document.',

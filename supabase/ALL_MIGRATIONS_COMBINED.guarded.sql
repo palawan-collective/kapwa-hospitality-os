@@ -3,7 +3,7 @@
 -- ---------------------------------------------------------------
 
 -- Settings table (single row config)
-CREATE TABLE public.settings (
+CREATE TABLE IF NOT EXISTS public.settings (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   kitchen_whatsapp_number TEXT NOT NULL DEFAULT '',
   breakfast_start_time TIME DEFAULT '07:00',
@@ -13,7 +13,7 @@ CREATE TABLE public.settings (
 );
 
 -- Units table (rooms)
-CREATE TABLE public.units (
+CREATE TABLE IF NOT EXISTS public.units (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name TEXT NOT NULL,
   active BOOLEAN NOT NULL DEFAULT true,
@@ -21,7 +21,7 @@ CREATE TABLE public.units (
 );
 
 -- Tables table (dine-in)
-CREATE TABLE public.resort_tables (
+CREATE TABLE IF NOT EXISTS public.resort_tables (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   table_name TEXT NOT NULL,
   active BOOLEAN NOT NULL DEFAULT true,
@@ -29,7 +29,7 @@ CREATE TABLE public.resort_tables (
 );
 
 -- Menu items
-CREATE TABLE public.menu_items (
+CREATE TABLE IF NOT EXISTS public.menu_items (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Main Courses',
@@ -44,7 +44,7 @@ CREATE TABLE public.menu_items (
 );
 
 -- Orders
-CREATE TABLE public.orders (
+CREATE TABLE IF NOT EXISTS public.orders (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   order_type TEXT NOT NULL DEFAULT 'WalkIn',
   location_detail TEXT DEFAULT '',
@@ -179,7 +179,7 @@ END $kapwa$;
 -- ---------------------------------------------------------------
 
 -- Create tabs table
-CREATE TABLE public.tabs (
+CREATE TABLE IF NOT EXISTS public.tabs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   location_type TEXT NOT NULL DEFAULT 'WalkIn',
   location_detail TEXT NOT NULL DEFAULT '',
@@ -216,7 +216,7 @@ END $kapwa$;
 -- ---------------------------------------------------------------
 
 -- Create resort_profile table (single-row config)
-CREATE TABLE public.resort_profile (
+CREATE TABLE IF NOT EXISTS public.resort_profile (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   logo_url text DEFAULT '',
   resort_name text NOT NULL DEFAULT '',
@@ -258,22 +258,26 @@ CREATE POLICY "Public insert resort_profile"
 INSERT INTO public.resort_profile (resort_name) VALUES ('');
 
 -- Create logos storage bucket (public)
-INSERT INTO storage.buckets (id, name, public) VALUES ('logos', 'logos', true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('logos', 'logos', true) ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies for logos bucket
+DROP POLICY IF EXISTS "Public read logos" ON storage.objects;
 CREATE POLICY "Public read logos"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'logos');
 
+DROP POLICY IF EXISTS "Public upload logos" ON storage.objects;
 CREATE POLICY "Public upload logos"
   ON storage.objects FOR INSERT
   WITH CHECK (bucket_id = 'logos');
 
+DROP POLICY IF EXISTS "Public update logos" ON storage.objects;
 CREATE POLICY "Public update logos"
   ON storage.objects FOR UPDATE
   USING (bucket_id = 'logos')
   WITH CHECK (bucket_id = 'logos');
 
+DROP POLICY IF EXISTS "Public delete logos" ON storage.objects;
 CREATE POLICY "Public delete logos"
   ON storage.objects FOR DELETE
   USING (bucket_id = 'logos');
@@ -301,7 +305,7 @@ WITH CHECK (true);
 -- Migration: 20260214045652_37cdd8a1-e902-4ab3-be8c-3ee2a793014b.sql
 -- ---------------------------------------------------------------
 
-CREATE TABLE public.order_types (
+CREATE TABLE IF NOT EXISTS public.order_types (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   label text NOT NULL,
   type_key text NOT NULL,
@@ -334,7 +338,7 @@ INSERT INTO public.order_types (label, type_key, input_mode, source_table, place
 -- ---------------------------------------------------------------
 
 -- Create menu_categories table
-CREATE TABLE public.menu_categories (
+CREATE TABLE IF NOT EXISTS public.menu_categories (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   sort_order INTEGER NOT NULL DEFAULT 0,
@@ -368,7 +372,7 @@ INSERT INTO public.menu_categories (name, sort_order) VALUES
 -- ---------------------------------------------------------------
 
 -- Create employees table
-CREATE TABLE public.employees (
+CREATE TABLE IF NOT EXISTS public.employees (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   hourly_rate NUMERIC NOT NULL DEFAULT 0,
@@ -384,7 +388,7 @@ CREATE POLICY "Public update employees" ON public.employees FOR UPDATE USING (tr
 CREATE POLICY "Public delete employees" ON public.employees FOR DELETE USING (true);
 
 -- Create employee_shifts table
-CREATE TABLE public.employee_shifts (
+CREATE TABLE IF NOT EXISTS public.employee_shifts (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id UUID NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   clock_in TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
@@ -417,7 +421,7 @@ END $kapwa$;
 -- ---------------------------------------------------------------
 
 -- Ingredients master table
-CREATE TABLE public.ingredients (
+CREATE TABLE IF NOT EXISTS public.ingredients (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   unit TEXT NOT NULL DEFAULT 'grams',
@@ -435,7 +439,7 @@ CREATE POLICY "Public update ingredients" ON public.ingredients FOR UPDATE USING
 CREATE POLICY "Public delete ingredients" ON public.ingredients FOR DELETE USING (true);
 
 -- Recipe ingredients (links menu_items to ingredients with quantity)
-CREATE TABLE public.recipe_ingredients (
+CREATE TABLE IF NOT EXISTS public.recipe_ingredients (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   menu_item_id UUID NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
   ingredient_id UUID NOT NULL REFERENCES public.ingredients(id) ON DELETE CASCADE,
@@ -452,7 +456,7 @@ CREATE POLICY "Public update recipe_ingredients" ON public.recipe_ingredients FO
 CREATE POLICY "Public delete recipe_ingredients" ON public.recipe_ingredients FOR DELETE USING (true);
 
 -- Inventory log (for weekly stock inputs by chef)
-CREATE TABLE public.inventory_logs (
+CREATE TABLE IF NOT EXISTS public.inventory_logs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   ingredient_id UUID NOT NULL REFERENCES public.ingredients(id) ON DELETE CASCADE,
   change_qty NUMERIC NOT NULL DEFAULT 0,
@@ -473,7 +477,7 @@ CREATE POLICY "Public insert inventory_logs" ON public.inventory_logs FOR INSERT
 -- ---------------------------------------------------------------
 
 -- Payment log table to track when employees get paid
-CREATE TABLE public.payroll_payments (
+CREATE TABLE IF NOT EXISTS public.payroll_payments (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id UUID NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   amount NUMERIC NOT NULL DEFAULT 0,
@@ -499,7 +503,7 @@ CREATE POLICY "Public delete payroll_payments" ON public.payroll_payments FOR DE
 -- ---------------------------------------------------------------
 
 -- Create expenses table
-CREATE TABLE public.expenses (
+CREATE TABLE IF NOT EXISTS public.expenses (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   status text NOT NULL DEFAULT 'draft',
   image_url text,
@@ -529,7 +533,7 @@ CREATE POLICY "Public update expenses" ON public.expenses FOR UPDATE USING (true
 CREATE POLICY "Public delete expenses" ON public.expenses FOR DELETE USING (true);
 
 -- Create expense_history table
-CREATE TABLE public.expense_history (
+CREATE TABLE IF NOT EXISTS public.expense_history (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   expense_id uuid NOT NULL REFERENCES public.expenses(id) ON DELETE CASCADE,
   action text NOT NULL,
@@ -546,12 +550,16 @@ CREATE POLICY "Public read expense_history" ON public.expense_history FOR SELECT
 CREATE POLICY "Public insert expense_history" ON public.expense_history FOR INSERT WITH CHECK (true);
 
 -- Create receipts storage bucket
-INSERT INTO storage.buckets (id, name, public) VALUES ('receipts', 'receipts', true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('receipts', 'receipts', true) ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies for receipts bucket
+DROP POLICY IF EXISTS "Public read receipts" ON storage.objects;
 CREATE POLICY "Public read receipts" ON storage.objects FOR SELECT USING (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public upload receipts" ON storage.objects;
 CREATE POLICY "Public upload receipts" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public update receipts" ON storage.objects;
 CREATE POLICY "Public update receipts" ON storage.objects FOR UPDATE USING (bucket_id = 'receipts') WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public delete receipts" ON storage.objects;
 CREATE POLICY "Public delete receipts" ON storage.objects FOR DELETE USING (bucket_id = 'receipts');
 
 
@@ -570,7 +578,7 @@ ALTER TABLE public.expenses ADD COLUMN IF NOT EXISTS ai_confidence jsonb DEFAULT
 -- ---------------------------------------------------------------
 
 -- resort_ops_units
-CREATE TABLE public.resort_ops_units (
+CREATE TABLE IF NOT EXISTS public.resort_ops_units (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL,
   type text NOT NULL DEFAULT '',
@@ -585,7 +593,7 @@ CREATE POLICY "Public update resort_ops_units" ON public.resort_ops_units FOR UP
 CREATE POLICY "Public delete resort_ops_units" ON public.resort_ops_units FOR DELETE USING (true);
 
 -- resort_ops_guests
-CREATE TABLE public.resort_ops_guests (
+CREATE TABLE IF NOT EXISTS public.resort_ops_guests (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   full_name text NOT NULL,
   email text,
@@ -599,7 +607,7 @@ CREATE POLICY "Public update resort_ops_guests" ON public.resort_ops_guests FOR 
 CREATE POLICY "Public delete resort_ops_guests" ON public.resort_ops_guests FOR DELETE USING (true);
 
 -- resort_ops_bookings
-CREATE TABLE public.resort_ops_bookings (
+CREATE TABLE IF NOT EXISTS public.resort_ops_bookings (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   guest_id uuid REFERENCES public.resort_ops_guests(id),
   unit_id uuid REFERENCES public.resort_ops_units(id),
@@ -625,7 +633,7 @@ DO $kapwa$ BEGIN
 END $kapwa$;
 
 -- resort_ops_expenses
-CREATE TABLE public.resort_ops_expenses (
+CREATE TABLE IF NOT EXISTS public.resort_ops_expenses (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL,
   category text NOT NULL DEFAULT '',
@@ -640,7 +648,7 @@ CREATE POLICY "Public update resort_ops_expenses" ON public.resort_ops_expenses 
 CREATE POLICY "Public delete resort_ops_expenses" ON public.resort_ops_expenses FOR DELETE USING (true);
 
 -- resort_ops_tasks
-CREATE TABLE public.resort_ops_tasks (
+CREATE TABLE IF NOT EXISTS public.resort_ops_tasks (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   title text NOT NULL,
   description text DEFAULT '',
@@ -657,7 +665,7 @@ CREATE POLICY "Public update resort_ops_tasks" ON public.resort_ops_tasks FOR UP
 CREATE POLICY "Public delete resort_ops_tasks" ON public.resort_ops_tasks FOR DELETE USING (true);
 
 -- resort_ops_assets
-CREATE TABLE public.resort_ops_assets (
+CREATE TABLE IF NOT EXISTS public.resort_ops_assets (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL,
   balance numeric NOT NULL DEFAULT 0,
@@ -672,7 +680,7 @@ CREATE POLICY "Public update resort_ops_assets" ON public.resort_ops_assets FOR 
 CREATE POLICY "Public delete resort_ops_assets" ON public.resort_ops_assets FOR DELETE USING (true);
 
 -- resort_ops_incoming_payments
-CREATE TABLE public.resort_ops_incoming_payments (
+CREATE TABLE IF NOT EXISTS public.resort_ops_incoming_payments (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   source text NOT NULL,
   amount numeric NOT NULL DEFAULT 0,
@@ -752,7 +760,7 @@ WHERE vatable_sale = 0 AND amount > 0;
 -- Migration: 20260219043104_9528406e-cd20-4a85-bb23-85218f985136.sql
 -- ---------------------------------------------------------------
 
-CREATE TABLE public.invoice_settings (
+CREATE TABLE IF NOT EXISTS public.invoice_settings (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   thank_you_message text NOT NULL DEFAULT 'Thank you for dining with us!',
   business_hours text NOT NULL DEFAULT 'Open daily: 7AM - 10PM',
@@ -793,7 +801,7 @@ ALTER TABLE public.payroll_payments
   ADD COLUMN bonus_amount numeric NOT NULL DEFAULT 0;
 
 -- 3. New table: employee_bonuses
-CREATE TABLE public.employee_bonuses (
+CREATE TABLE IF NOT EXISTS public.employee_bonuses (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   amount numeric NOT NULL DEFAULT 0,
@@ -811,7 +819,7 @@ CREATE POLICY "Public update employee_bonuses" ON public.employee_bonuses FOR UP
 CREATE POLICY "Public delete employee_bonuses" ON public.employee_bonuses FOR DELETE USING (true);
 
 -- 4. New table: payroll_settings
-CREATE TABLE public.payroll_settings (
+CREATE TABLE IF NOT EXISTS public.payroll_settings (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   payday_type text NOT NULL DEFAULT 'weekly',
   payday_day_of_week integer NOT NULL DEFAULT 6,
@@ -863,7 +871,7 @@ ALTER TABLE public.employees
   ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
 
 -- Create employee_tasks table
-CREATE TABLE public.employee_tasks (
+CREATE TABLE IF NOT EXISTS public.employee_tasks (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   title text NOT NULL,
@@ -909,7 +917,7 @@ ALTER TABLE public.orders ADD COLUMN scheduled_for timestamptz DEFAULT NULL;
 -- ---------------------------------------------------------------
 
 -- 1. Employee permissions table
-CREATE TABLE public.employee_permissions (
+CREATE TABLE IF NOT EXISTS public.employee_permissions (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   permission text NOT NULL,
@@ -925,7 +933,7 @@ CREATE POLICY "Public update employee_permissions" ON public.employee_permission
 CREATE POLICY "Public delete employee_permissions" ON public.employee_permissions FOR DELETE USING (true);
 
 -- 2. Guest documents table
-CREATE TABLE public.guest_documents (
+CREATE TABLE IF NOT EXISTS public.guest_documents (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   guest_id uuid NOT NULL REFERENCES public.resort_ops_guests(id) ON DELETE CASCADE,
   document_type text NOT NULL DEFAULT 'passport',
@@ -942,7 +950,7 @@ CREATE POLICY "Public update guest_documents" ON public.guest_documents FOR UPDA
 CREATE POLICY "Public delete guest_documents" ON public.guest_documents FOR DELETE USING (true);
 
 -- 3. Guest notes table
-CREATE TABLE public.guest_notes (
+CREATE TABLE IF NOT EXISTS public.guest_notes (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   booking_id uuid REFERENCES public.resort_ops_bookings(id) ON DELETE SET NULL,
   unit_name text NOT NULL DEFAULT '',
@@ -960,7 +968,7 @@ CREATE POLICY "Public update guest_notes" ON public.guest_notes FOR UPDATE USING
 CREATE POLICY "Public delete guest_notes" ON public.guest_notes FOR DELETE USING (true);
 
 -- 4. Guest tours table
-CREATE TABLE public.guest_tours (
+CREATE TABLE IF NOT EXISTS public.guest_tours (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   booking_id uuid REFERENCES public.resort_ops_bookings(id) ON DELETE SET NULL,
   tour_name text NOT NULL DEFAULT '',
@@ -980,10 +988,13 @@ CREATE POLICY "Public update guest_tours" ON public.guest_tours FOR UPDATE USING
 CREATE POLICY "Public delete guest_tours" ON public.guest_tours FOR DELETE USING (true);
 
 -- 5. Storage bucket for guest documents
-INSERT INTO storage.buckets (id, name, public) VALUES ('guest-documents', 'guest-documents', true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('guest-documents', 'guest-documents', true) ON CONFLICT (id) DO NOTHING;
 
+DROP POLICY IF EXISTS "Public read guest-documents" ON storage.objects;
 CREATE POLICY "Public read guest-documents" ON storage.objects FOR SELECT USING (bucket_id = 'guest-documents');
+DROP POLICY IF EXISTS "Public insert guest-documents" ON storage.objects;
 CREATE POLICY "Public insert guest-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'guest-documents');
+DROP POLICY IF EXISTS "Public delete guest-documents" ON storage.objects;
 CREATE POLICY "Public delete guest-documents" ON storage.objects FOR DELETE USING (bucket_id = 'guest-documents');
 
 
@@ -999,7 +1010,7 @@ ALTER TABLE public.employees ADD COLUMN preferred_contact_method text NOT NULL D
 -- ---------------------------------------------------------------
 
 -- App options table for dynamic pill/chip options
-CREATE TABLE public.app_options (
+CREATE TABLE IF NOT EXISTS public.app_options (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   category text NOT NULL,
   label text NOT NULL,
@@ -1013,7 +1024,7 @@ CREATE POLICY "Public update app_options" ON public.app_options FOR UPDATE USING
 CREATE POLICY "Public delete app_options" ON public.app_options FOR DELETE USING (true);
 
 -- Guest vibe records
-CREATE TABLE public.guest_vibe_records (
+CREATE TABLE IF NOT EXISTS public.guest_vibe_records (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name text NOT NULL DEFAULT '',
   checkin_date date NOT NULL DEFAULT CURRENT_DATE,
@@ -1048,7 +1059,7 @@ CREATE POLICY "Public update guest_vibe_records" ON public.guest_vibe_records FO
 CREATE POLICY "Public delete guest_vibe_records" ON public.guest_vibe_records FOR DELETE USING (true);
 
 -- Vibe updates history
-CREATE TABLE public.vibe_updates (
+CREATE TABLE IF NOT EXISTS public.vibe_updates (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   vibe_record_id uuid NOT NULL REFERENCES public.guest_vibe_records(id) ON DELETE CASCADE,
   updated_fields jsonb NOT NULL DEFAULT '{}',
@@ -1063,7 +1074,7 @@ CREATE POLICY "Public update vibe_updates" ON public.vibe_updates FOR UPDATE USI
 CREATE POLICY "Public delete vibe_updates" ON public.vibe_updates FOR DELETE USING (true);
 
 -- Interventions log
-CREATE TABLE public.interventions (
+CREATE TABLE IF NOT EXISTS public.interventions (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   vibe_record_id uuid NOT NULL REFERENCES public.guest_vibe_records(id) ON DELETE CASCADE,
   note text NOT NULL DEFAULT '',
@@ -1130,7 +1141,7 @@ ALTER TABLE public.employees ADD COLUMN whatsapp_number TEXT NOT NULL DEFAULT ''
 -- ---------------------------------------------------------------
 
 -- Create audit_log table for tracking all staff modifications
-CREATE TABLE public.audit_log (
+CREATE TABLE IF NOT EXISTS public.audit_log (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid,
   employee_name text NOT NULL DEFAULT '',
@@ -1157,7 +1168,7 @@ CREATE POLICY "Public insert audit_log" ON public.audit_log FOR INSERT WITH CHEC
 -- ---------------------------------------------------------------
 
 -- Create time_entries table
-CREATE TABLE public.time_entries (
+CREATE TABLE IF NOT EXISTS public.time_entries (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   entry_date date NOT NULL DEFAULT CURRENT_DATE,
@@ -1174,7 +1185,7 @@ CREATE TABLE public.time_entries (
 ALTER TABLE public.time_entries DISABLE ROW LEVEL SECURITY;
 
 -- Create weekly_schedules table
-CREATE TABLE public.weekly_schedules (
+CREATE TABLE IF NOT EXISTS public.weekly_schedules (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   schedule_date date NOT NULL,
@@ -1212,7 +1223,7 @@ CREATE TRIGGER update_weekly_schedules_updated_at
 -- ---------------------------------------------------------------
 
 -- 1. room_types
-CREATE TABLE public.room_types (
+CREATE TABLE IF NOT EXISTS public.room_types (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL,
   created_at timestamp with time zone NOT NULL DEFAULT now()
@@ -1224,7 +1235,7 @@ CREATE POLICY "Public update room_types" ON public.room_types FOR UPDATE USING (
 CREATE POLICY "Public delete room_types" ON public.room_types FOR DELETE USING (true);
 
 -- 2. housekeeping_checklists
-CREATE TABLE public.housekeeping_checklists (
+CREATE TABLE IF NOT EXISTS public.housekeeping_checklists (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   room_type_id uuid NOT NULL REFERENCES public.room_types(id) ON DELETE CASCADE,
   item_label text NOT NULL,
@@ -1240,7 +1251,7 @@ CREATE POLICY "Public update housekeeping_checklists" ON public.housekeeping_che
 CREATE POLICY "Public delete housekeeping_checklists" ON public.housekeeping_checklists FOR DELETE USING (true);
 
 -- 3. cleaning_packages
-CREATE TABLE public.cleaning_packages (
+CREATE TABLE IF NOT EXISTS public.cleaning_packages (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   room_type_id uuid NOT NULL REFERENCES public.room_types(id) ON DELETE CASCADE,
   name text NOT NULL DEFAULT 'Standard Clean',
@@ -1253,7 +1264,7 @@ CREATE POLICY "Public update cleaning_packages" ON public.cleaning_packages FOR 
 CREATE POLICY "Public delete cleaning_packages" ON public.cleaning_packages FOR DELETE USING (true);
 
 -- 4. cleaning_package_items
-CREATE TABLE public.cleaning_package_items (
+CREATE TABLE IF NOT EXISTS public.cleaning_package_items (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   package_id uuid NOT NULL REFERENCES public.cleaning_packages(id) ON DELETE CASCADE,
   ingredient_id uuid NOT NULL REFERENCES public.ingredients(id) ON DELETE CASCADE,
@@ -1267,7 +1278,7 @@ CREATE POLICY "Public update cleaning_package_items" ON public.cleaning_package_
 CREATE POLICY "Public delete cleaning_package_items" ON public.cleaning_package_items FOR DELETE USING (true);
 
 -- 5. housekeeping_orders
-CREATE TABLE public.housekeeping_orders (
+CREATE TABLE IF NOT EXISTS public.housekeeping_orders (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name text NOT NULL DEFAULT '',
   room_type_id uuid REFERENCES public.room_types(id),
@@ -1311,7 +1322,7 @@ ALTER TABLE public.menu_items ADD COLUMN department TEXT NOT NULL DEFAULT 'kitch
 ALTER TABLE public.menu_categories ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen';
 
 -- 1c. Create devices table
-CREATE TABLE public.devices (
+CREATE TABLE IF NOT EXISTS public.devices (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   device_name TEXT NOT NULL,
   device_id TEXT UNIQUE NOT NULL,
@@ -1367,7 +1378,7 @@ UPDATE public.orders SET
 -- ---------------------------------------------------------------
 
 -- 1. billing_config (single-row settings)
-CREATE TABLE public.billing_config (
+CREATE TABLE IF NOT EXISTS public.billing_config (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enable_tax BOOLEAN NOT NULL DEFAULT true,
   tax_name TEXT NOT NULL DEFAULT 'VAT',
@@ -1406,7 +1417,7 @@ CREATE TRIGGER update_billing_config_updated_at
 INSERT INTO public.billing_config (id) VALUES (gen_random_uuid());
 
 -- 2. payment_methods
-CREATE TABLE public.payment_methods (
+CREATE TABLE IF NOT EXISTS public.payment_methods (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT true,
@@ -1432,7 +1443,7 @@ INSERT INTO public.payment_methods (name, sort_order) VALUES
   ('Foreign Currency', 7);
 
 -- 3. room_transactions
-CREATE TABLE public.room_transactions (
+CREATE TABLE IF NOT EXISTS public.room_transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   unit_id UUID REFERENCES public.units(id),
   unit_name TEXT NOT NULL DEFAULT '',
@@ -1523,7 +1534,7 @@ ALTER TABLE public.housekeeping_orders
 -- ---------------------------------------------------------------
 
 -- Guest Portal: Request categories config
-CREATE TABLE public.request_categories (
+CREATE TABLE IF NOT EXISTS public.request_categories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   icon text NOT NULL DEFAULT '📋',
@@ -1538,7 +1549,7 @@ CREATE POLICY "Public update request_categories" ON public.request_categories FO
 CREATE POLICY "Public delete request_categories" ON public.request_categories FOR DELETE USING (true);
 
 -- Guest requests
-CREATE TABLE public.guest_requests (
+CREATE TABLE IF NOT EXISTS public.guest_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid REFERENCES public.resort_ops_bookings(id),
   room_id uuid REFERENCES public.units(id),
@@ -1556,7 +1567,7 @@ CREATE POLICY "Public update guest_requests" ON public.guest_requests FOR UPDATE
 CREATE POLICY "Public delete guest_requests" ON public.guest_requests FOR DELETE USING (true);
 
 -- Review settings (admin-configurable categories)
-CREATE TABLE public.review_settings (
+CREATE TABLE IF NOT EXISTS public.review_settings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   category_name text NOT NULL,
   active boolean NOT NULL DEFAULT true,
@@ -1570,7 +1581,7 @@ CREATE POLICY "Public update review_settings" ON public.review_settings FOR UPDA
 CREATE POLICY "Public delete review_settings" ON public.review_settings FOR DELETE USING (true);
 
 -- Guest reviews
-CREATE TABLE public.guest_reviews (
+CREATE TABLE IF NOT EXISTS public.guest_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid REFERENCES public.resort_ops_bookings(id),
   room_id uuid REFERENCES public.units(id),
@@ -1586,7 +1597,7 @@ CREATE POLICY "Public update guest_reviews" ON public.guest_reviews FOR UPDATE U
 CREATE POLICY "Public delete guest_reviews" ON public.guest_reviews FOR DELETE USING (true);
 
 -- Tours config (admin-managed)
-CREATE TABLE public.tours_config (
+CREATE TABLE IF NOT EXISTS public.tours_config (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   description text NOT NULL DEFAULT '',
@@ -1605,7 +1616,7 @@ CREATE POLICY "Public update tours_config" ON public.tours_config FOR UPDATE USI
 CREATE POLICY "Public delete tours_config" ON public.tours_config FOR DELETE USING (true);
 
 -- Tour bookings (guest-created)
-CREATE TABLE public.tour_bookings (
+CREATE TABLE IF NOT EXISTS public.tour_bookings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid REFERENCES public.resort_ops_bookings(id),
   guest_name text NOT NULL DEFAULT '',
@@ -1624,7 +1635,7 @@ CREATE POLICY "Public update tour_bookings" ON public.tour_bookings FOR UPDATE U
 CREATE POLICY "Public delete tour_bookings" ON public.tour_bookings FOR DELETE USING (true);
 
 -- Transport rates (admin-managed)
-CREATE TABLE public.transport_rates (
+CREATE TABLE IF NOT EXISTS public.transport_rates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   type text NOT NULL,
   price numeric NOT NULL DEFAULT 0,
@@ -1640,7 +1651,7 @@ CREATE POLICY "Public update transport_rates" ON public.transport_rates FOR UPDA
 CREATE POLICY "Public delete transport_rates" ON public.transport_rates FOR DELETE USING (true);
 
 -- Rental rates (admin-managed)
-CREATE TABLE public.rental_rates (
+CREATE TABLE IF NOT EXISTS public.rental_rates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   item_type text NOT NULL DEFAULT 'Scooter',
   rate_name text NOT NULL,
@@ -1747,7 +1758,7 @@ END $kapwa$;
 -- Migration: 20260307045547_9fd963a7-8551-45e5-baa5-adbcd35d21b6.sql
 -- ---------------------------------------------------------------
 
-CREATE TABLE public.staff_roles (
+CREATE TABLE IF NOT EXISTS public.staff_roles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   permissions text[] NOT NULL DEFAULT '{}',
@@ -1784,7 +1795,7 @@ ALTER TABLE public.employee_tasks ADD COLUMN IF NOT EXISTS archived_at timestamp
 -- ---------------------------------------------------------------
 -- Migration: 20260309020315_db261881-332e-482b-9884-f432c082099c.sql
 -- ---------------------------------------------------------------
-CREATE TABLE public.task_comments (
+CREATE TABLE IF NOT EXISTS public.task_comments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   task_id uuid NOT NULL,
   author_name text NOT NULL DEFAULT '',
@@ -1835,7 +1846,7 @@ ALTER TABLE resort_ops_bookings ADD COLUMN IF NOT EXISTS bill_agreed_at timestam
 -- Migration: 20260310081109_4e9ddc81-28df-4c5a-b3f7-ea47cbde9741.sql
 -- ---------------------------------------------------------------
 
-CREATE TABLE public.bill_disputes (
+CREATE TABLE IF NOT EXISTS public.bill_disputes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL,
   room_id uuid,
@@ -1974,7 +1985,7 @@ UPDATE order_types SET active = false WHERE type_key IN ('DineIn', 'Friends');
 -- Migration: 20260314011303_75ba0d3b-fb97-448f-9a94-be328381ce34.sql
 -- ---------------------------------------------------------------
 
-CREATE TABLE public.employee_roles (
+CREATE TABLE IF NOT EXISTS public.employee_roles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   employee_id UUID NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   role_key TEXT NOT NULL,
@@ -2028,7 +2039,7 @@ WHERE checked_in_at IS NULL
 -- ---------------------------------------------------------------
 -- Migration: 20260319004001_dee930b2-0c79-441b-9172-8da3a975df36.sql
 -- ---------------------------------------------------------------
-CREATE TABLE public.it_notes (
+CREATE TABLE IF NOT EXISTS public.it_notes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL DEFAULT '',
   urls jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -2056,7 +2067,7 @@ UPDATE public.employees SET active = true WHERE id = 'ab7b55a0-3b15-46e9-b9db-b2
 -- Migration: 20260707024859_72b80e3f-183a-43ea-b2c6-4a40031bc6b2.sql
 -- ---------------------------------------------------------------
 -- ==== 20260212101410 ====
-CREATE TABLE public.settings (
+CREATE TABLE IF NOT EXISTS public.settings (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   kitchen_whatsapp_number TEXT NOT NULL DEFAULT '',
   breakfast_start_time TIME DEFAULT '07:00',
@@ -2064,19 +2075,19 @@ CREATE TABLE public.settings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE TABLE public.units (
+CREATE TABLE IF NOT EXISTS public.units (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name TEXT NOT NULL,
   active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE TABLE public.resort_tables (
+CREATE TABLE IF NOT EXISTS public.resort_tables (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   table_name TEXT NOT NULL,
   active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE TABLE public.menu_items (
+CREATE TABLE IF NOT EXISTS public.menu_items (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Main Courses',
@@ -2089,7 +2100,7 @@ CREATE TABLE public.menu_items (
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE TABLE public.orders (
+CREATE TABLE IF NOT EXISTS public.orders (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   order_type TEXT NOT NULL DEFAULT 'WalkIn',
   location_detail TEXT DEFAULT '',
@@ -2167,7 +2178,7 @@ DO $kapwa$ BEGIN
 END $kapwa$;
 
 -- ==== 20260212113747 ====
-CREATE TABLE public.tabs (
+CREATE TABLE IF NOT EXISTS public.tabs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   location_type TEXT NOT NULL DEFAULT 'WalkIn',
   location_detail TEXT NOT NULL DEFAULT '',
@@ -2191,7 +2202,7 @@ DO $kapwa$ BEGIN
 END $kapwa$;
 
 -- ==== 20260212123734 ====
-CREATE TABLE public.resort_profile (
+CREATE TABLE IF NOT EXISTS public.resort_profile (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   logo_url text DEFAULT '',
   resort_name text NOT NULL DEFAULT '',
@@ -2214,9 +2225,13 @@ CREATE POLICY "Public read resort_profile" ON public.resort_profile FOR SELECT U
 CREATE POLICY "Public update resort_profile" ON public.resort_profile FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public insert resort_profile" ON public.resort_profile FOR INSERT WITH CHECK (true);
 INSERT INTO public.resort_profile (resort_name) VALUES ('');
+DROP POLICY IF EXISTS "Public read logos" ON storage.objects;
 CREATE POLICY "Public read logos" ON storage.objects FOR SELECT USING (bucket_id = 'logos');
+DROP POLICY IF EXISTS "Public upload logos" ON storage.objects;
 CREATE POLICY "Public upload logos" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'logos');
+DROP POLICY IF EXISTS "Public update logos" ON storage.objects;
 CREATE POLICY "Public update logos" ON storage.objects FOR UPDATE USING (bucket_id = 'logos') WITH CHECK (bucket_id = 'logos');
+DROP POLICY IF EXISTS "Public delete logos" ON storage.objects;
 CREATE POLICY "Public delete logos" ON storage.objects FOR DELETE USING (bucket_id = 'logos');
 
 -- ==== 20260212124738 ====
@@ -2226,7 +2241,7 @@ ALTER TABLE public.resort_profile ADD COLUMN logo_size integer DEFAULT 128;
 CREATE POLICY "Public insert settings" ON public.settings FOR INSERT WITH CHECK (true);
 
 -- ==== 20260214045652 ====
-CREATE TABLE public.order_types (
+CREATE TABLE IF NOT EXISTS public.order_types (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   label text NOT NULL,
   type_key text NOT NULL,
@@ -2249,7 +2264,7 @@ INSERT INTO public.order_types (label, type_key, input_mode, source_table, place
 ('Walk-In', 'WalkIn', 'text', NULL, 'Your name', 4);
 
 -- ==== 20260214050119 ====
-CREATE TABLE public.menu_categories (
+CREATE TABLE IF NOT EXISTS public.menu_categories (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   sort_order INTEGER NOT NULL DEFAULT 0,
@@ -2266,7 +2281,7 @@ INSERT INTO public.menu_categories (name, sort_order) VALUES
   ('Cocktails', 4), ('Wine', 5), ('Spirits', 6), ('Beer', 7);
 
 -- ==== 20260215032947 ====
-CREATE TABLE public.employees (
+CREATE TABLE IF NOT EXISTS public.employees (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   hourly_rate NUMERIC NOT NULL DEFAULT 0,
@@ -2278,7 +2293,7 @@ CREATE POLICY "Public read employees" ON public.employees FOR SELECT USING (true
 CREATE POLICY "Public insert employees" ON public.employees FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update employees" ON public.employees FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete employees" ON public.employees FOR DELETE USING (true);
-CREATE TABLE public.employee_shifts (
+CREATE TABLE IF NOT EXISTS public.employee_shifts (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id UUID NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   clock_in TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -2301,7 +2316,7 @@ DO $kapwa$ BEGIN
 END $kapwa$;
 
 -- ==== 20260215053201 ====
-CREATE TABLE public.ingredients (
+CREATE TABLE IF NOT EXISTS public.ingredients (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   unit TEXT NOT NULL DEFAULT 'grams',
@@ -2315,7 +2330,7 @@ CREATE POLICY "Public read ingredients" ON public.ingredients FOR SELECT USING (
 CREATE POLICY "Public insert ingredients" ON public.ingredients FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update ingredients" ON public.ingredients FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete ingredients" ON public.ingredients FOR DELETE USING (true);
-CREATE TABLE public.recipe_ingredients (
+CREATE TABLE IF NOT EXISTS public.recipe_ingredients (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   menu_item_id UUID NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
   ingredient_id UUID NOT NULL REFERENCES public.ingredients(id) ON DELETE CASCADE,
@@ -2328,7 +2343,7 @@ CREATE POLICY "Public read recipe_ingredients" ON public.recipe_ingredients FOR 
 CREATE POLICY "Public insert recipe_ingredients" ON public.recipe_ingredients FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update recipe_ingredients" ON public.recipe_ingredients FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete recipe_ingredients" ON public.recipe_ingredients FOR DELETE USING (true);
-CREATE TABLE public.inventory_logs (
+CREATE TABLE IF NOT EXISTS public.inventory_logs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   ingredient_id UUID NOT NULL REFERENCES public.ingredients(id) ON DELETE CASCADE,
   change_qty NUMERIC NOT NULL DEFAULT 0,
@@ -2341,7 +2356,7 @@ CREATE POLICY "Public read inventory_logs" ON public.inventory_logs FOR SELECT U
 CREATE POLICY "Public insert inventory_logs" ON public.inventory_logs FOR INSERT WITH CHECK (true);
 
 -- ==== 20260215072654 ====
-CREATE TABLE public.payroll_payments (
+CREATE TABLE IF NOT EXISTS public.payroll_payments (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id UUID NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   amount NUMERIC NOT NULL DEFAULT 0,
@@ -2359,7 +2374,7 @@ CREATE POLICY "Public update payroll_payments" ON public.payroll_payments FOR UP
 CREATE POLICY "Public delete payroll_payments" ON public.payroll_payments FOR DELETE USING (true);
 
 -- ==== 20260216102132 ====
-CREATE TABLE public.expenses (
+CREATE TABLE IF NOT EXISTS public.expenses (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   status text NOT NULL DEFAULT 'draft',
   image_url text, pdf_url text, vendor text,
@@ -2375,7 +2390,7 @@ CREATE POLICY "Public read expenses" ON public.expenses FOR SELECT USING (true);
 CREATE POLICY "Public insert expenses" ON public.expenses FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update expenses" ON public.expenses FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete expenses" ON public.expenses FOR DELETE USING (true);
-CREATE TABLE public.expense_history (
+CREATE TABLE IF NOT EXISTS public.expense_history (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   expense_id uuid NOT NULL REFERENCES public.expenses(id) ON DELETE CASCADE,
   action text NOT NULL, user_name text, field text,
@@ -2385,9 +2400,13 @@ CREATE TABLE public.expense_history (
 ALTER TABLE public.expense_history ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read expense_history" ON public.expense_history FOR SELECT USING (true);
 CREATE POLICY "Public insert expense_history" ON public.expense_history FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Public read receipts" ON storage.objects;
 CREATE POLICY "Public read receipts" ON storage.objects FOR SELECT USING (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public upload receipts" ON storage.objects;
 CREATE POLICY "Public upload receipts" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public update receipts" ON storage.objects;
 CREATE POLICY "Public update receipts" ON storage.objects FOR UPDATE USING (bucket_id = 'receipts') WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public delete receipts" ON storage.objects;
 CREATE POLICY "Public delete receipts" ON storage.objects FOR DELETE USING (bucket_id = 'receipts');
 
 -- ==== 20260216102859 ====
@@ -2400,7 +2419,7 @@ ALTER TABLE public.expenses ADD COLUMN IF NOT EXISTS ai_confidence jsonb DEFAULT
 -- Migration: 20260707025244_1df4bf1b-5bc5-437f-866a-6050a509754d.sql
 -- ---------------------------------------------------------------
 -- resort_ops_units
-CREATE TABLE public.resort_ops_units (
+CREATE TABLE IF NOT EXISTS public.resort_ops_units (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL, type text NOT NULL DEFAULT '',
   base_price numeric NOT NULL DEFAULT 0, capacity integer NOT NULL DEFAULT 2,
@@ -2412,7 +2431,7 @@ CREATE POLICY "Public insert resort_ops_units" ON public.resort_ops_units FOR IN
 CREATE POLICY "Public update resort_ops_units" ON public.resort_ops_units FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete resort_ops_units" ON public.resort_ops_units FOR DELETE USING (true);
 
-CREATE TABLE public.resort_ops_guests (
+CREATE TABLE IF NOT EXISTS public.resort_ops_guests (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   full_name text NOT NULL, email text, phone text,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -2423,7 +2442,7 @@ CREATE POLICY "Public insert resort_ops_guests" ON public.resort_ops_guests FOR 
 CREATE POLICY "Public update resort_ops_guests" ON public.resort_ops_guests FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete resort_ops_guests" ON public.resort_ops_guests FOR DELETE USING (true);
 
-CREATE TABLE public.resort_ops_bookings (
+CREATE TABLE IF NOT EXISTS public.resort_ops_bookings (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   guest_id uuid REFERENCES public.resort_ops_guests(id),
   unit_id uuid REFERENCES public.resort_ops_units(id),
@@ -2447,7 +2466,7 @@ DO $kapwa$ BEGIN
   END IF;
 END $kapwa$;
 
-CREATE TABLE public.resort_ops_expenses (
+CREATE TABLE IF NOT EXISTS public.resort_ops_expenses (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL, category text NOT NULL DEFAULT '',
   amount numeric NOT NULL DEFAULT 0,
@@ -2460,7 +2479,7 @@ CREATE POLICY "Public insert resort_ops_expenses" ON public.resort_ops_expenses 
 CREATE POLICY "Public update resort_ops_expenses" ON public.resort_ops_expenses FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete resort_ops_expenses" ON public.resort_ops_expenses FOR DELETE USING (true);
 
-CREATE TABLE public.resort_ops_tasks (
+CREATE TABLE IF NOT EXISTS public.resort_ops_tasks (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   title text NOT NULL, description text DEFAULT '',
   category text NOT NULL DEFAULT '',
@@ -2475,7 +2494,7 @@ CREATE POLICY "Public insert resort_ops_tasks" ON public.resort_ops_tasks FOR IN
 CREATE POLICY "Public update resort_ops_tasks" ON public.resort_ops_tasks FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete resort_ops_tasks" ON public.resort_ops_tasks FOR DELETE USING (true);
 
-CREATE TABLE public.resort_ops_assets (
+CREATE TABLE IF NOT EXISTS public.resort_ops_assets (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL, balance numeric NOT NULL DEFAULT 0,
   type text NOT NULL DEFAULT '',
@@ -2488,7 +2507,7 @@ CREATE POLICY "Public insert resort_ops_assets" ON public.resort_ops_assets FOR 
 CREATE POLICY "Public update resort_ops_assets" ON public.resort_ops_assets FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete resort_ops_assets" ON public.resort_ops_assets FOR DELETE USING (true);
 
-CREATE TABLE public.resort_ops_incoming_payments (
+CREATE TABLE IF NOT EXISTS public.resort_ops_incoming_payments (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   source text NOT NULL, amount numeric NOT NULL DEFAULT 0,
   expected_date date NOT NULL,
@@ -2525,7 +2544,7 @@ ALTER TABLE public.resort_ops_expenses
   ADD COLUMN IF NOT EXISTS is_paid boolean NOT NULL DEFAULT true,
   ADD COLUMN IF NOT EXISTS project_unit text;
 
-CREATE TABLE public.invoice_settings (
+CREATE TABLE IF NOT EXISTS public.invoice_settings (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   thank_you_message text NOT NULL DEFAULT 'Thank you for dining with us!',
   business_hours text NOT NULL DEFAULT 'Open daily: 7AM - 10PM',
@@ -2549,7 +2568,7 @@ ALTER TABLE public.employees
   ADD COLUMN monthly_rate numeric NOT NULL DEFAULT 0;
 ALTER TABLE public.payroll_payments ADD COLUMN bonus_amount numeric NOT NULL DEFAULT 0;
 
-CREATE TABLE public.employee_bonuses (
+CREATE TABLE IF NOT EXISTS public.employee_bonuses (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   amount numeric NOT NULL DEFAULT 0,
@@ -2564,7 +2583,7 @@ CREATE POLICY "Public insert employee_bonuses" ON public.employee_bonuses FOR IN
 CREATE POLICY "Public update employee_bonuses" ON public.employee_bonuses FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete employee_bonuses" ON public.employee_bonuses FOR DELETE USING (true);
 
-CREATE TABLE public.payroll_settings (
+CREATE TABLE IF NOT EXISTS public.payroll_settings (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   payday_type text NOT NULL DEFAULT 'weekly',
   payday_day_of_week integer NOT NULL DEFAULT 6,
@@ -2596,7 +2615,7 @@ ALTER TABLE public.employees
   ADD COLUMN IF NOT EXISTS password_hash text NOT NULL DEFAULT '',
   ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
 
-CREATE TABLE public.employee_tasks (
+CREATE TABLE IF NOT EXISTS public.employee_tasks (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   title text NOT NULL, description text NOT NULL DEFAULT '',
@@ -2620,7 +2639,7 @@ CREATE TRIGGER update_employee_tasks_updated_at BEFORE UPDATE ON public.employee
 
 ALTER TABLE public.orders ADD COLUMN scheduled_for timestamptz DEFAULT NULL;
 
-CREATE TABLE public.employee_permissions (
+CREATE TABLE IF NOT EXISTS public.employee_permissions (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   permission text NOT NULL,
@@ -2633,7 +2652,7 @@ CREATE POLICY "Public insert employee_permissions" ON public.employee_permission
 CREATE POLICY "Public update employee_permissions" ON public.employee_permissions FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete employee_permissions" ON public.employee_permissions FOR DELETE USING (true);
 
-CREATE TABLE public.guest_documents (
+CREATE TABLE IF NOT EXISTS public.guest_documents (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   guest_id uuid REFERENCES public.resort_ops_guests(id) ON DELETE CASCADE,
   document_type text NOT NULL DEFAULT 'passport',
@@ -2647,7 +2666,7 @@ CREATE POLICY "Public insert guest_documents" ON public.guest_documents FOR INSE
 CREATE POLICY "Public update guest_documents" ON public.guest_documents FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_documents" ON public.guest_documents FOR DELETE USING (true);
 
-CREATE TABLE public.guest_notes (
+CREATE TABLE IF NOT EXISTS public.guest_notes (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   booking_id uuid REFERENCES public.resort_ops_bookings(id) ON DELETE SET NULL,
   unit_name text NOT NULL DEFAULT '',
@@ -2662,7 +2681,7 @@ CREATE POLICY "Public insert guest_notes" ON public.guest_notes FOR INSERT WITH 
 CREATE POLICY "Public update guest_notes" ON public.guest_notes FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_notes" ON public.guest_notes FOR DELETE USING (true);
 
-CREATE TABLE public.guest_tours (
+CREATE TABLE IF NOT EXISTS public.guest_tours (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   booking_id uuid REFERENCES public.resort_ops_bookings(id) ON DELETE SET NULL,
   tour_name text NOT NULL DEFAULT '',
@@ -2678,12 +2697,14 @@ CREATE POLICY "Public read guest_tours" ON public.guest_tours FOR SELECT USING (
 CREATE POLICY "Public insert guest_tours" ON public.guest_tours FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public update guest_tours" ON public.guest_tours FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_tours" ON public.guest_tours FOR DELETE USING (true);
+DROP POLICY IF EXISTS "Public insert guest-documents" ON storage.objects;
 CREATE POLICY "Public insert guest-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'guest-documents');
+DROP POLICY IF EXISTS "Public delete guest-documents" ON storage.objects;
 CREATE POLICY "Public delete guest-documents" ON storage.objects FOR DELETE USING (bucket_id = 'guest-documents');
 
 ALTER TABLE public.employees ADD COLUMN preferred_contact_method text NOT NULL DEFAULT 'messenger';
 
-CREATE TABLE public.app_options (
+CREATE TABLE IF NOT EXISTS public.app_options (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   category text NOT NULL, label text NOT NULL,
   sort_order integer NOT NULL DEFAULT 0,
@@ -2695,7 +2716,7 @@ CREATE POLICY "Public insert app_options" ON public.app_options FOR INSERT WITH 
 CREATE POLICY "Public update app_options" ON public.app_options FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete app_options" ON public.app_options FOR DELETE USING (true);
 
-CREATE TABLE public.guest_vibe_records (
+CREATE TABLE IF NOT EXISTS public.guest_vibe_records (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name text NOT NULL DEFAULT '',
   checkin_date date NOT NULL DEFAULT CURRENT_DATE,
@@ -2729,7 +2750,7 @@ CREATE POLICY "Public insert guest_vibe_records" ON public.guest_vibe_records FO
 CREATE POLICY "Public update guest_vibe_records" ON public.guest_vibe_records FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_vibe_records" ON public.guest_vibe_records FOR DELETE USING (true);
 
-CREATE TABLE public.vibe_updates (
+CREATE TABLE IF NOT EXISTS public.vibe_updates (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   vibe_record_id uuid NOT NULL REFERENCES public.guest_vibe_records(id) ON DELETE CASCADE,
   updated_fields jsonb NOT NULL DEFAULT '{}',
@@ -2743,7 +2764,7 @@ CREATE POLICY "Public insert vibe_updates" ON public.vibe_updates FOR INSERT WIT
 CREATE POLICY "Public update vibe_updates" ON public.vibe_updates FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete vibe_updates" ON public.vibe_updates FOR DELETE USING (true);
 
-CREATE TABLE public.interventions (
+CREATE TABLE IF NOT EXISTS public.interventions (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   vibe_record_id uuid NOT NULL REFERENCES public.guest_vibe_records(id) ON DELETE CASCADE,
   note text NOT NULL DEFAULT '',
@@ -2772,7 +2793,7 @@ ALTER TABLE public.resort_ops_bookings
   ADD COLUMN IF NOT EXISTS special_requests text NOT NULL DEFAULT '';
 ALTER TABLE public.employees ADD COLUMN whatsapp_number TEXT NOT NULL DEFAULT '';
 
-CREATE TABLE public.audit_log (
+CREATE TABLE IF NOT EXISTS public.audit_log (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid,
   employee_name text NOT NULL DEFAULT '',
@@ -2786,7 +2807,7 @@ ALTER TABLE public.audit_log ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read audit_log" ON public.audit_log FOR SELECT USING (true);
 CREATE POLICY "Public insert audit_log" ON public.audit_log FOR INSERT WITH CHECK (true);
 
-CREATE TABLE public.time_entries (
+CREATE TABLE IF NOT EXISTS public.time_entries (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   entry_date date NOT NULL DEFAULT CURRENT_DATE,
@@ -2799,7 +2820,7 @@ CREATE TABLE public.time_entries (
 );
 ALTER TABLE public.time_entries DISABLE ROW LEVEL SECURITY;
 
-CREATE TABLE public.weekly_schedules (
+CREATE TABLE IF NOT EXISTS public.weekly_schedules (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   employee_id uuid NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   schedule_date date NOT NULL,
@@ -2816,7 +2837,7 @@ END $kapwa$;
 CREATE TRIGGER update_time_entries_updated_at BEFORE UPDATE ON public.time_entries FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TRIGGER update_weekly_schedules_updated_at BEFORE UPDATE ON public.weekly_schedules FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
-CREATE TABLE public.room_types (
+CREATE TABLE IF NOT EXISTS public.room_types (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -2827,7 +2848,7 @@ CREATE POLICY "Public insert room_types" ON public.room_types FOR INSERT WITH CH
 CREATE POLICY "Public update room_types" ON public.room_types FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete room_types" ON public.room_types FOR DELETE USING (true);
 
-CREATE TABLE public.housekeeping_checklists (
+CREATE TABLE IF NOT EXISTS public.housekeeping_checklists (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   room_type_id uuid NOT NULL REFERENCES public.room_types(id) ON DELETE CASCADE,
   item_label text NOT NULL,
@@ -2842,7 +2863,7 @@ CREATE POLICY "Public insert housekeeping_checklists" ON public.housekeeping_che
 CREATE POLICY "Public update housekeeping_checklists" ON public.housekeeping_checklists FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete housekeeping_checklists" ON public.housekeeping_checklists FOR DELETE USING (true);
 
-CREATE TABLE public.cleaning_packages (
+CREATE TABLE IF NOT EXISTS public.cleaning_packages (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   room_type_id uuid NOT NULL REFERENCES public.room_types(id) ON DELETE CASCADE,
   name text NOT NULL DEFAULT 'Standard Clean',
@@ -2854,7 +2875,7 @@ CREATE POLICY "Public insert cleaning_packages" ON public.cleaning_packages FOR 
 CREATE POLICY "Public update cleaning_packages" ON public.cleaning_packages FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete cleaning_packages" ON public.cleaning_packages FOR DELETE USING (true);
 
-CREATE TABLE public.cleaning_package_items (
+CREATE TABLE IF NOT EXISTS public.cleaning_package_items (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   package_id uuid NOT NULL REFERENCES public.cleaning_packages(id) ON DELETE CASCADE,
   ingredient_id uuid NOT NULL REFERENCES public.ingredients(id) ON DELETE CASCADE,
@@ -2867,7 +2888,7 @@ CREATE POLICY "Public insert cleaning_package_items" ON public.cleaning_package_
 CREATE POLICY "Public update cleaning_package_items" ON public.cleaning_package_items FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete cleaning_package_items" ON public.cleaning_package_items FOR DELETE USING (true);
 
-CREATE TABLE public.housekeeping_orders (
+CREATE TABLE IF NOT EXISTS public.housekeeping_orders (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   unit_name text NOT NULL DEFAULT '',
   room_type_id uuid REFERENCES public.room_types(id),
@@ -2897,7 +2918,7 @@ ALTER TABLE public.units ADD COLUMN status text NOT NULL DEFAULT 'ready';
 ALTER TABLE public.menu_items ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen';
 ALTER TABLE public.menu_categories ADD COLUMN department TEXT NOT NULL DEFAULT 'kitchen';
 
-CREATE TABLE public.devices (
+CREATE TABLE IF NOT EXISTS public.devices (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   device_name TEXT NOT NULL, device_id TEXT UNIQUE NOT NULL,
   department TEXT NOT NULL DEFAULT 'kitchen',
@@ -2915,7 +2936,7 @@ ALTER TABLE public.orders
   ADD COLUMN kitchen_status TEXT NOT NULL DEFAULT 'pending',
   ADD COLUMN bar_status TEXT NOT NULL DEFAULT 'pending';
 
-CREATE TABLE public.billing_config (
+CREATE TABLE IF NOT EXISTS public.billing_config (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enable_tax BOOLEAN NOT NULL DEFAULT true,
   tax_name TEXT NOT NULL DEFAULT 'VAT',
@@ -2947,7 +2968,7 @@ CREATE POLICY "Public update billing_config" ON public.billing_config FOR UPDATE
 CREATE TRIGGER update_billing_config_updated_at BEFORE UPDATE ON public.billing_config FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 INSERT INTO public.billing_config (id) VALUES (gen_random_uuid());
 
-CREATE TABLE public.payment_methods (
+CREATE TABLE IF NOT EXISTS public.payment_methods (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT true,
@@ -2965,7 +2986,7 @@ INSERT INTO public.payment_methods (name, sort_order) VALUES
   ('Charge to Room', 4), ('Complimentary', 5),
   ('Bank Transfer', 6), ('Foreign Currency', 7);
 
-CREATE TABLE public.room_transactions (
+CREATE TABLE IF NOT EXISTS public.room_transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   unit_id UUID REFERENCES public.units(id),
   unit_name TEXT NOT NULL DEFAULT '',
@@ -3015,7 +3036,7 @@ ALTER TABLE public.housekeeping_orders
   ADD COLUMN cleaning_by_name TEXT NOT NULL DEFAULT '',
   ADD COLUMN time_to_complete_minutes INTEGER;
 
-CREATE TABLE public.request_categories (
+CREATE TABLE IF NOT EXISTS public.request_categories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL, icon text NOT NULL DEFAULT '📋',
   active boolean NOT NULL DEFAULT true,
@@ -3028,7 +3049,7 @@ CREATE POLICY "Public insert request_categories" ON public.request_categories FO
 CREATE POLICY "Public update request_categories" ON public.request_categories FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete request_categories" ON public.request_categories FOR DELETE USING (true);
 
-CREATE TABLE public.guest_requests (
+CREATE TABLE IF NOT EXISTS public.guest_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid REFERENCES public.resort_ops_bookings(id),
   room_id uuid REFERENCES public.units(id),
@@ -3045,7 +3066,7 @@ CREATE POLICY "Public insert guest_requests" ON public.guest_requests FOR INSERT
 CREATE POLICY "Public update guest_requests" ON public.guest_requests FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_requests" ON public.guest_requests FOR DELETE USING (true);
 
-CREATE TABLE public.review_settings (
+CREATE TABLE IF NOT EXISTS public.review_settings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   category_name text NOT NULL,
   active boolean NOT NULL DEFAULT true,
@@ -3058,7 +3079,7 @@ CREATE POLICY "Public insert review_settings" ON public.review_settings FOR INSE
 CREATE POLICY "Public update review_settings" ON public.review_settings FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete review_settings" ON public.review_settings FOR DELETE USING (true);
 
-CREATE TABLE public.guest_reviews (
+CREATE TABLE IF NOT EXISTS public.guest_reviews (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid REFERENCES public.resort_ops_bookings(id),
   room_id uuid REFERENCES public.units(id),
@@ -3073,7 +3094,7 @@ CREATE POLICY "Public insert guest_reviews" ON public.guest_reviews FOR INSERT W
 CREATE POLICY "Public update guest_reviews" ON public.guest_reviews FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete guest_reviews" ON public.guest_reviews FOR DELETE USING (true);
 
-CREATE TABLE public.tours_config (
+CREATE TABLE IF NOT EXISTS public.tours_config (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL, description text NOT NULL DEFAULT '',
   price numeric NOT NULL DEFAULT 0,
@@ -3090,7 +3111,7 @@ CREATE POLICY "Public insert tours_config" ON public.tours_config FOR INSERT WIT
 CREATE POLICY "Public update tours_config" ON public.tours_config FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete tours_config" ON public.tours_config FOR DELETE USING (true);
 
-CREATE TABLE public.tour_bookings (
+CREATE TABLE IF NOT EXISTS public.tour_bookings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid REFERENCES public.resort_ops_bookings(id),
   guest_name text NOT NULL DEFAULT '',
@@ -3108,7 +3129,7 @@ CREATE POLICY "Public insert tour_bookings" ON public.tour_bookings FOR INSERT W
 CREATE POLICY "Public update tour_bookings" ON public.tour_bookings FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete tour_bookings" ON public.tour_bookings FOR DELETE USING (true);
 
-CREATE TABLE public.transport_rates (
+CREATE TABLE IF NOT EXISTS public.transport_rates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   type text NOT NULL, price numeric NOT NULL DEFAULT 0,
   description text NOT NULL DEFAULT '',
@@ -3122,7 +3143,7 @@ CREATE POLICY "Public insert transport_rates" ON public.transport_rates FOR INSE
 CREATE POLICY "Public update transport_rates" ON public.transport_rates FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete transport_rates" ON public.transport_rates FOR DELETE USING (true);
 
-CREATE TABLE public.rental_rates (
+CREATE TABLE IF NOT EXISTS public.rental_rates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   item_type text NOT NULL DEFAULT 'Scooter',
   rate_name text NOT NULL,
@@ -3177,7 +3198,7 @@ DO $kapwa$ BEGIN
   END IF;
 END $kapwa$;
 
-CREATE TABLE public.staff_roles (
+CREATE TABLE IF NOT EXISTS public.staff_roles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   permissions text[] NOT NULL DEFAULT '{}',
@@ -3193,7 +3214,7 @@ ALTER TABLE public.room_types ADD COLUMN base_rate numeric NOT NULL DEFAULT 0;
 ALTER TABLE public.employee_tasks ADD COLUMN IF NOT EXISTS completion_meta jsonb DEFAULT '{}'::jsonb;
 ALTER TABLE public.employee_tasks ADD COLUMN IF NOT EXISTS archived_at timestamptz DEFAULT NULL;
 
-CREATE TABLE public.task_comments (
+CREATE TABLE IF NOT EXISTS public.task_comments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   task_id uuid NOT NULL,
   author_name text NOT NULL DEFAULT '',
@@ -3215,7 +3236,7 @@ $$;
 
 ALTER TABLE public.resort_ops_bookings ADD COLUMN IF NOT EXISTS bill_agreed_at timestamptz DEFAULT NULL;
 
-CREATE TABLE public.bill_disputes (
+CREATE TABLE IF NOT EXISTS public.bill_disputes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id uuid NOT NULL,
   room_id uuid, unit_name text NOT NULL DEFAULT '',
@@ -3278,7 +3299,7 @@ CREATE POLICY "Public insert webhook_events" ON public.webhook_events FOR INSERT
 CREATE POLICY "Public update webhook_events" ON public.webhook_events FOR UPDATE TO public USING (true) WITH CHECK (true);
 CREATE POLICY "Public delete webhook_events" ON public.webhook_events FOR DELETE TO public USING (true);
 
-CREATE TABLE public.employee_roles (
+CREATE TABLE IF NOT EXISTS public.employee_roles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   employee_id UUID NOT NULL REFERENCES public.employees(id) ON DELETE CASCADE,
   role_key TEXT NOT NULL,
@@ -3303,7 +3324,7 @@ ALTER TABLE public.resort_ops_bookings
   ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS checked_out_at TIMESTAMPTZ;
 
-CREATE TABLE public.it_notes (
+CREATE TABLE IF NOT EXISTS public.it_notes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL DEFAULT '',
   urls jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -3379,7 +3400,7 @@ END $$;
 -- ---------------------------------------------------------------
 -- Migration: 20260707025328_44736af3-837a-4e51-b651-e626946417e4.sql
 -- ---------------------------------------------------------------
-CREATE TABLE public.dining_reservations (
+CREATE TABLE IF NOT EXISTS public.dining_reservations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   guest_name text NOT NULL DEFAULT '',
   contact text NOT NULL DEFAULT '',
@@ -3810,7 +3831,7 @@ create type public.tenant_status as enum (
   'cancelled'
 );
 
-create table public.kapwa_tenants (
+CREATE TABLE IF NOT EXISTS public.kapwa_tenants (
   id            uuid primary key default gen_random_uuid(),
   property_name text not null default '',
   contact_email text not null,
@@ -4012,7 +4033,7 @@ CREATE POLICY "COMPAT anon delete settings"
 -- ---------------------------------------------------------------
 -- Migration: 20260813024558_031b18ed-78e5-4c98-90f3-183cd0a270f3.sql
 -- ---------------------------------------------------------------
-CREATE TABLE public.guest_payment_settings (
+CREATE TABLE IF NOT EXISTS public.guest_payment_settings (
   id uuid primary key default gen_random_uuid(),
   stripe_enabled boolean not null default false,
   stripe_link text not null default '',
@@ -4046,7 +4067,7 @@ FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 INSERT INTO public.guest_payment_settings (payment_instructions)
 VALUES ('Please review your bill, agree to all charges, then pay using one of the methods below and upload your proof of payment. Reception will verify before check-out.');
 
-CREATE TABLE public.guest_payment_submissions (
+CREATE TABLE IF NOT EXISTS public.guest_payment_submissions (
   id uuid primary key default gen_random_uuid(),
   booking_id uuid references public.resort_ops_bookings(id) on delete set null,
   room_id uuid,

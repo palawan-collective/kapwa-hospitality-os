@@ -42,22 +42,26 @@ CREATE POLICY "Public insert resort_profile"
 INSERT INTO public.resort_profile (resort_name) VALUES ('');
 
 -- Create logos storage bucket (public)
-INSERT INTO storage.buckets (id, name, public) VALUES ('logos', 'logos', true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('logos', 'logos', true) ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies for logos bucket
+DROP POLICY IF EXISTS "Public read logos" ON storage.objects;
 CREATE POLICY "Public read logos"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'logos');
 
+DROP POLICY IF EXISTS "Public upload logos" ON storage.objects;
 CREATE POLICY "Public upload logos"
   ON storage.objects FOR INSERT
   WITH CHECK (bucket_id = 'logos');
 
+DROP POLICY IF EXISTS "Public update logos" ON storage.objects;
 CREATE POLICY "Public update logos"
   ON storage.objects FOR UPDATE
   USING (bucket_id = 'logos')
   WITH CHECK (bucket_id = 'logos');
 
+DROP POLICY IF EXISTS "Public delete logos" ON storage.objects;
 CREATE POLICY "Public delete logos"
   ON storage.objects FOR DELETE
   USING (bucket_id = 'logos');

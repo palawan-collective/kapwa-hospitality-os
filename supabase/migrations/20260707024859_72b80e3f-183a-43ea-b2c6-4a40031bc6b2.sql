@@ -149,9 +149,13 @@ CREATE POLICY "Public read resort_profile" ON public.resort_profile FOR SELECT U
 CREATE POLICY "Public update resort_profile" ON public.resort_profile FOR UPDATE USING (true) WITH CHECK (true);
 CREATE POLICY "Public insert resort_profile" ON public.resort_profile FOR INSERT WITH CHECK (true);
 INSERT INTO public.resort_profile (resort_name) VALUES ('');
+DROP POLICY IF EXISTS "Public read logos" ON storage.objects;
 CREATE POLICY "Public read logos" ON storage.objects FOR SELECT USING (bucket_id = 'logos');
+DROP POLICY IF EXISTS "Public upload logos" ON storage.objects;
 CREATE POLICY "Public upload logos" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'logos');
+DROP POLICY IF EXISTS "Public update logos" ON storage.objects;
 CREATE POLICY "Public update logos" ON storage.objects FOR UPDATE USING (bucket_id = 'logos') WITH CHECK (bucket_id = 'logos');
+DROP POLICY IF EXISTS "Public delete logos" ON storage.objects;
 CREATE POLICY "Public delete logos" ON storage.objects FOR DELETE USING (bucket_id = 'logos');
 
 -- ==== 20260212124738 ====
@@ -316,9 +320,13 @@ CREATE TABLE public.expense_history (
 ALTER TABLE public.expense_history ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public read expense_history" ON public.expense_history FOR SELECT USING (true);
 CREATE POLICY "Public insert expense_history" ON public.expense_history FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Public read receipts" ON storage.objects;
 CREATE POLICY "Public read receipts" ON storage.objects FOR SELECT USING (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public upload receipts" ON storage.objects;
 CREATE POLICY "Public upload receipts" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public update receipts" ON storage.objects;
 CREATE POLICY "Public update receipts" ON storage.objects FOR UPDATE USING (bucket_id = 'receipts') WITH CHECK (bucket_id = 'receipts');
+DROP POLICY IF EXISTS "Public delete receipts" ON storage.objects;
 CREATE POLICY "Public delete receipts" ON storage.objects FOR DELETE USING (bucket_id = 'receipts');
 
 -- ==== 20260216102859 ====
