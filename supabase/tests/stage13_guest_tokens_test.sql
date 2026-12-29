@@ -31,6 +31,8 @@ declare
   v_order2 uuid;
   v_count integer;
   v_replay jsonb;
+  v_qty numeric;
+  v_total_amt numeric;
     v_new jsonb;
     v_blocked boolean;
 begin
@@ -65,6 +67,19 @@ begin
   );
   if (v_replay->>'idempotent_replay')::boolean is not true then
     raise exception 'FAIL replay did not report idempotent_replay';
+  end if;
+
+  -- Hotfix 20261229000018: replay must confirm the existing order.
+  if (v_replay->>'order_id')::uuid is distinct from v_order1 then
+    raise exception 'FAIL replay did not return the existing order_id';
+  end if;
+
+  -- Hotfix 20261229000018: quantity fidelity — the guest ordered 2 x Coconut Water @ 220.
+  select (o.items->0->>'quantity')::numeric, o.total
+    into v_qty, v_total_amt
+  from public.orders o where o.id = v_order1;
+  if v_qty <> 2 or v_total_amt <> 440 then
+    raise exception 'FAIL guest order quantity/total fidelity: qty=% total=% expected 2/440', v_qty, v_total_amt;
   end if;
 
   select count(*) into v_count from public.guest_get_orders((v_token1->>'token')::text);
@@ -126,7 +141,7 @@ begin
   -- Bill endpoint is scoped and returns no cross-guest rows.
   perform count(*) from public.guest_get_bill((v_token2->>'token')::text);
 
-  raise notice 'PASS Stage 13: scoped guest login, idempotent room service, cross-guest isolation, expiry/revocation';
+  raise notice 'PASS Stage 13: scoped guest login, idempotent room service (quantity fidelity, replay order_id), cross-guest isolation, expiry/revocation';
 end $$;
 
 rollback;
