@@ -253,6 +253,10 @@ insert into employee_permissions (employee_id, permission) values
   ('00000000-0000-4000-8000-000000000084', 'fb'),
   ('00000000-0000-4000-8000-000000000084', 'rooms');
 
+insert into resort_members (employee_id, resort_id, role, status, active)
+values ('00000000-0000-4000-8000-000000000080', '00000000-0000-4000-8000-000000000001', 'admin', 'active', true)
+on conflict (employee_id, resort_id) do update set active = true, status = 'active';
+
 -- ----------------------------------------------------------------------------
 -- Guest requests routed to the right departments
 -- ----------------------------------------------------------------------------

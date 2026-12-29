@@ -46,7 +46,7 @@ const Index = () => {
     let empName = 'Dev Admin';
     try {
       const { data } = await supabase.functions.invoke('employee-auth', {
-        body: { action: 'admin-verify', name: 'David', pin: '5309' },
+        body: { action: 'admin-verify', name: 'Maria Santos', pin: '1234' },
       });
       if (data?.token) {
         token = data.token;

@@ -100,6 +100,23 @@ begin
     values ('00000000-0000-4000-8000-000000000001', v_bank, current_date, 'AP payment AP-001', 3000, 'debit', 'SEED-BANK-AP-001');
   end if;
 
+  if not exists (select 1 from public.bank_transactions where source_ref = 'SEED-BANK-AR-002') then
+    insert into public.bank_transactions (resort_id, bank_account_id, transaction_date, description, amount, direction, source_ref)
+    values ('00000000-0000-4000-8000-000000000001', v_bank, current_date, 'AR payment AR-002', 5000, 'credit', 'SEED-BANK-AR-002');
+  end if;
+
+  if not exists (select 1 from public.journal_entries where memo = 'Bank maintenance fee' and entry_date = current_date) then
+    perform public._post_journal(
+      '00000000-0000-4000-8000-000000000001',
+      'Bank maintenance fee',
+      jsonb_build_array(
+        jsonb_build_object('account_id', public._account_id('00000000-0000-4000-8000-000000000001','5100'), 'debit', 100, 'credit', 0),
+        jsonb_build_object('account_id', public._account_id('00000000-0000-4000-8000-000000000001','1010'), 'debit', 0, 'credit', 100)
+      ),
+      current_date
+    );
+  end if;
+
   if not exists (select 1 from public.bank_transactions where source_ref = 'SEED-BANK-FEE-001') then
     insert into public.bank_transactions (resort_id, bank_account_id, transaction_date, description, amount, direction, source_ref)
     values ('00000000-0000-4000-8000-000000000001', v_bank, current_date, 'Bank maintenance fee', 100, 'debit', 'SEED-BANK-FEE-001');
@@ -107,7 +124,7 @@ begin
 
   if not exists (select 1 from public.bank_reconciliations where bank_account_id = v_bank and statement_date = current_date) then
     perform public.create_bank_reconciliation(
-      '00000000-0000-4000-8000-000000000001', v_bank, current_date, 50900, 'seed-recon-001'
+      '00000000-0000-4000-8000-000000000001', v_bank, current_date, 55900, 'seed-recon-001'
     );
   end if;
 end $$;
