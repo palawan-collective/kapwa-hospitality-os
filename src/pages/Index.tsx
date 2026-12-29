@@ -10,10 +10,18 @@ import { toast } from 'sonner';
 import { getStaffSession, setStaffSession, isRemembered } from '@/lib/session';
 import { STAFF_JWT_MODE, probeStaffJwt, resolveIdentity } from '@/lib/staffAuth';
 import { getHomeRoute } from '@/lib/getHomeRoute';
+import { isDemoEntryEnabled } from '@/lib/demoEntry';
 import ThemeToggle from '@/components/ThemeToggle';
 
 /** Only "true" hard-requires a token; "auto" still works pre-cutover. */
 const REQUIRE_STAFF_TOKEN = STAFF_JWT_MODE === 'true';
+
+/** Demo admin entry renders on the dev server or an explicitly flagged demo
+ *  build only — never in a normal production deploy (src/lib/demoEntry.ts). */
+const DEMO_ENTRY_ENABLED = isDemoEntryEnabled(
+  import.meta.env.DEV,
+  import.meta.env.VITE_ENABLE_DEMO_ENTRY,
+);
 
 const Index = () => {
   const navigate = useNavigate();
@@ -37,8 +45,11 @@ const Index = () => {
     const { permissions } = resolveIdentity(existing);
     navigate(getHomeRoute(permissions), { replace: true });
   }, [navigate]);
-  /** Temporary build-time bypass. Tries to mint a real staff token so edge
-   *  functions (which verify the JWT) accept the session too. */
+  /** Demo-only admin entry (rendered only when DEMO_ENTRY_ENABLED). Tries to
+   *  mint a real staff token so edge functions (which verify the JWT) accept
+   *  the session too; falls back to a local-only session when the auth
+   *  function or seeded demo employee is unavailable. Never expose this in a
+   *  production deploy. */
   const devEnterAdmin = async () => {
     let token: string | undefined;
     let permissions = ['admin'];
@@ -183,21 +194,23 @@ const Index = () => {
 
       {!mode ? (
         <div className="flex flex-col gap-3 w-full max-w-sm animate-fade-in">
-          <button
-            onClick={devEnterAdmin}
-            className="group relative flex items-center gap-4 rounded-2xl border-2 border-gold/60 bg-gold/10 px-5 py-4 text-left hover:bg-gold/20 transition-all duration-300 hover:translate-y-[-1px] shadow-[0_0_40px_hsl(var(--gold)/0.18)]"
-          >
-            <span className="inline-flex w-12 h-12 items-center justify-center rounded-xl bg-gold/20 border border-gold/40 text-gold">
-              <Sparkles className="w-5 h-5" />
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block font-serif-display text-xl text-foreground">Demo mock data</span>
-              <span className="block font-body text-xs text-muted-foreground mt-0.5">
-                Open the full OS with seeded reservations, orders and finances
+          {DEMO_ENTRY_ENABLED && (
+            <button
+              onClick={devEnterAdmin}
+              className="group relative flex items-center gap-4 rounded-2xl border-2 border-gold/60 bg-gold/10 px-5 py-4 text-left hover:bg-gold/20 transition-all duration-300 hover:translate-y-[-1px] shadow-[0_0_40px_hsl(var(--gold)/0.18)]"
+            >
+              <span className="inline-flex w-12 h-12 items-center justify-center rounded-xl bg-gold/20 border border-gold/40 text-gold">
+                <Sparkles className="w-5 h-5" />
               </span>
-            </span>
-            <span className="text-gold/70 group-hover:text-gold transition-colors">›</span>
-          </button>
+              <span className="flex-1 min-w-0">
+                <span className="block font-serif-display text-xl text-foreground">Demo mock data</span>
+                <span className="block font-body text-xs text-muted-foreground mt-0.5">
+                  Open the full OS with seeded reservations, orders and finances
+                </span>
+              </span>
+              <span className="text-gold/70 group-hover:text-gold transition-colors">›</span>
+            </button>
+          )}
 
           <p className="font-serif-display italic text-2xl text-foreground text-center mb-1">Welcome</p>
           <p className="font-body text-xs text-muted-foreground tracking-wider text-center mb-4">
