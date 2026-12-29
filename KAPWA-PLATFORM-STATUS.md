@@ -46,6 +46,7 @@ The os.merqato.digital production deployment is a build of the **demo branch**: 
 - `postgres` database: 103 public tables, **103/103 RLS enabled**; stage tables present (workflow_instances/steps, operational_events, agent_runs/actions, guest_conversations(+events), guest_access_tokens, approval_requests, journal_entries/lines/mappings/outbox, posting_periods, accounts, ar_/ap_/bank_ tables, resorts, resort_members, currencies, exchange_rates). Demo data: 1 resort, 10 units, 4 bookings, 5 employees, 4 guest requests — matches §1.
 - Cloud edge functions respond (i.e. deployed): `employee-auth` (500 on GET), `guest-chat` (405), `resort-operator` (401), `concierge-ai` (403), `today-ops` (401).
 - Local `.env` points the frontend at the **cloud** project and lacks `SUPABASE_SERVICE_ROLE_KEY` / `INTERNAL_FN_SECRET` → the local agent runtime's operator actions cannot run against the cloud until credentials are provided (owner). `.env.demo` (git-ignored) points at the local stack; it now also carries `VITE_ENABLE_DEMO_ENTRY=true`.
+- `kapwa_rls_test` (isolated suite DB) was schema-stale on 29 Dec (missing stage-15/16/17 objects: `guest_conversations`, the stage-16 `request_financial_approval` signature, `ar_payments`/`ap_payments`). Applied the repo's own additive migrations `20261228000015`, `20261228000016`, `20261228000017` to it; S15–S17 then pass. Fixtures: resort `00000000-0000-4000-8000-000000000001` (Isla Verde), employee `…080`, booking `…072`; financial tables start empty — the fixture suites assume that, which is why they must not run against the demo-loaded `postgres` DB.
 - No Supabase credentials exist in `C:\Users\growp\.merqato\secrets\` (headings checked; names only, values never read).
 
 ### 0.6 Rollback points (documented before further changes)
@@ -75,7 +76,7 @@ The os.merqato.digital production deployment is a build of the **demo branch**: 
 | Branch | `demo/isla-verde-financial-audit` |
 | Local stack | Supabase local, PostgreSQL `postgres` and `kapwa_rls_test`, API at `127.0.0.1:54321` |
 | Frontend | React + TypeScript + Tailwind; Vite build passes |
-| Tests | `npm test` 38/38 (29 Dec: +3 demo-entry gating tests; the 35 pre-existing pass); SQL suites S1–S11 and S15 pass (28 Dec evidence; not re-run 29 Dec) |
+| Tests | `npm test` 38/38 (29 Dec: +3 demo-entry gating tests). SQL suites **S1–S17 re-run and passing 17/17 on 29 Dec** on the isolated `kapwa_rls_test` DB (after applying the repo's stage-15/16/17 migrations to it — §0.5). On the demo-loaded `postgres` DB: S1/S2/S4–S7/S12–S16 pass; the fixture-dependent suites (S3, S8–S11, S17) fail **by design** against seeded demo financials — run those on `kapwa_rls_test`. Before/after row counts identical on both DBs: no state leaked from any run. `npm run build` passes; changed files lint-clean; `node --check server/index.js` OK. |
 | Demo data | Isla Verde demo; one resort, five memberships, 4 bookings, 10 units |
 | Customer/production access | None by design |
 
@@ -110,7 +111,7 @@ Current local DB shape (after Stage 12): 97 public base tables; 84 tables with `
   - S9 5/5
   - S10 9/9
   - S11 11 assertions / pass
-  - `npm test` 35/35
+  - `npm test` 35/35 (29 Dec: 38/38 with the demo-entry gating tests; S12–S17 additionally re-run and passing 17/17 on the updated `kapwa_rls_test` — §0.5/§1)
 - `/admin/finance` exists with 10 tabs and real RPC/table reads; build passes. A local staff-token build previously showed `NO RESORT`/zeros because the local token was rejected by PostgREST; this is an auth-boundary issue, not missing tables.
 - No AR/AP/bank seed data, no backfill, no reconciliation-versus-trial-balance report, and no production accounting close yet.
 
