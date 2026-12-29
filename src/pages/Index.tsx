@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { DoorOpen, Users, Shield } from 'lucide-react';
+import { DoorOpen, Users, Shield, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { getStaffSession, setStaffSession, isRemembered } from '@/lib/session';
 import { STAFF_JWT_MODE, probeStaffJwt, resolveIdentity } from '@/lib/staffAuth';
@@ -183,6 +183,22 @@ const Index = () => {
 
       {!mode ? (
         <div className="flex flex-col gap-3 w-full max-w-sm animate-fade-in">
+          <button
+            onClick={devEnterAdmin}
+            className="group relative flex items-center gap-4 rounded-2xl border-2 border-gold/60 bg-gold/10 px-5 py-4 text-left hover:bg-gold/20 transition-all duration-300 hover:translate-y-[-1px] shadow-[0_0_40px_hsl(var(--gold)/0.18)]"
+          >
+            <span className="inline-flex w-12 h-12 items-center justify-center rounded-xl bg-gold/20 border border-gold/40 text-gold">
+              <Sparkles className="w-5 h-5" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-serif-display text-xl text-foreground">Demo mock data</span>
+              <span className="block font-body text-xs text-muted-foreground mt-0.5">
+                Open the full OS with seeded reservations, orders and finances
+              </span>
+            </span>
+            <span className="text-gold/70 group-hover:text-gold transition-colors">›</span>
+          </button>
+
           <p className="font-serif-display italic text-2xl text-foreground text-center mb-1">Welcome</p>
           <p className="font-body text-xs text-muted-foreground tracking-wider text-center mb-4">
             Please select how you'd like to continue
@@ -230,19 +246,7 @@ const Index = () => {
             <span className="text-gold/60 group-hover:text-gold transition-colors">›</span>
           </button>
 
-          <div className="mt-2 rounded-2xl border border-dashed border-gold/30 p-3 space-y-2">
-            <p className="font-body text-[10px] uppercase tracking-[0.3em] text-muted-foreground text-center">
-              Dev mode · temporary
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="secondary" className="font-body text-xs" onClick={devEnterAdmin}>
-                Enter as Admin
-              </Button>
-              <Button variant="secondary" className="font-body text-xs" onClick={() => navigate('/guest-portal')}>
-                Enter Guest Portal
-              </Button>
-            </div>
-          </div>
+
 
 
           <p className="font-body text-[10px] tracking-[0.35em] uppercase text-gold/70 text-center mt-6">
