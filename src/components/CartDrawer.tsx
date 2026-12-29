@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCart } from '@/lib/cart';
 import { useResortProfile } from '@/hooks/useResortProfile';
-import { formatWhatsAppMessage, buildWhatsAppUrl } from '@/lib/order';
 import { getGuestSession } from '@/hooks/useGuestSession';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerFooter } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -139,14 +138,6 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
     queryFn: async () => {
       const { data } = await supabase.from('order_types').select('*').eq('active', true).order('sort_order');
       return data || [];
-    },
-  });
-
-  const { data: kitchenSettings } = useQuery({
-    queryKey: ['settings'],
-    queryFn: async () => {
-      const { data } = await supabase.from('settings').select('kitchen_whatsapp_number').limit(1).maybeSingle();
-      return data;
     },
   });
 
@@ -356,8 +347,6 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
         });
       }
 
-      // Capture cart items before clearing for WhatsApp fallback
-      const cartSnapshot = cart.items.map(i => ({ ...i }));
       const itemCount = cart.count();
       setOrderSummary({ itemCount, grandTotal });
       cart.clearCart();
@@ -385,19 +374,6 @@ const CartDrawer = ({ open, onOpenChange, mode, orderType: initialOrderType, loc
       })();
       toast.success(toastLabel);
 
-      // WhatsApp fallback: send order to kitchen number if configured
-      const kitchenPhone = kitchenSettings?.kitchen_whatsapp_number;
-      if (kitchenPhone) {
-        const orderInfo = {
-          orderType: selectedOrderType as 'Room' | 'DineIn' | 'Beach' | 'WalkIn',
-          locationDetail: selectedLocation,
-          isStaff,
-          paymentType: isStaff ? paymentType : undefined,
-        };
-        const msg = formatWhatsAppMessage(orderInfo, cartSnapshot, grandTotal, scheduledFor);
-        const url = buildWhatsAppUrl(kitchenPhone, msg);
-        window.open(url, '_blank');
-      }
     } catch (error: any) {
           toast.error(`Failed to place order: ${error?.message || 'unknown'}`);
         } finally {
